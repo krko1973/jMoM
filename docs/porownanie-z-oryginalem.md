@@ -116,11 +116,11 @@ Test odtwarza ręcznie to, co jMoM robi inaczej lub losowo: skarby, domki osady,
 
 Potwierdzone lub nowe:
 
-- Nadwyżka mieszkańców ponad pełny tysiąc przepada (5000 w turze 14, 6000 w turze 24). Łatka 1.50 przenosi ją dalej (punkt 213). jMoM działa jak 1.31: `OPEN`.
+- Nadwyżka mieszkańców ponad pełny tysiąc przepada (5000 w turze 14, 6000 w turze 24). Łatka 1.50 przenosi ją dalej (punkt 213) i tak działa jMoM (`ACCEPTED`, 2026-12-28); testy porównawcze liczą według 1.31.
 - Surveyor liczy wspólne pola od razu po połowie, a nieodkrytych nie liczy wcale: przed odkryciem terenu pokazywał dla tego samego miejsca 13, +10%, +10%.
 - Miasto z jednym mieszkańcem ma z Housing stałe +50% ([Housing](https://masterofmagic.fandom.com/wiki/Housing)).
 - Domki Norport od tury 32: 3, 3, 3, 5, 8, 8, w turze 38 miasto. 8 domków + 3 = 11, a mieszkańców było 1100. Pierwszy wniosek (domek to 100 osób) obaliła piąta seria: miasto zaczyna od 1000 i od razu rośnie.
-- Oryginał ustawia Housing na starcie, po ukończeniu budynku i w nowym mieście. jMoM bez scenariusza ustawia Trade Goods: `OPEN`.
+- Oryginał ustawia Housing na starcie, po ukończeniu budynku i w nowym mieście. jMoM bez scenariusza też ustawia Housing (`ACCEPTED`, 2026-12-28).
 - Podatek 1 jest ustawiony na starcie.
 - Sage Master: badania 5 zamiast 4 na turę. W jMoM jeszcze nie działa.
 - Bez strażników: 50 many (dwa razy) i 10 złota.
@@ -160,7 +160,7 @@ Minerały: Mithril na północny wschód od Creymony (H w pierwszym rzędzie), G
 | Tura 44: złoto, cena Farmers' Market | 118, 112 | 118, 112 |
 | Tura 45, 1 rolnik i 4 robotników: wzrost, żywność, produkcja | +90, 7, 15 | +90, 7, 15 |
 
-Test ustawia ręcznie domki osady i turę przemiany, pomija 50 many z jaskini i zeruje nadwyżkę produkcji, która w 1.31 przepada.
+Test ustawia ręcznie domki osady i turę przemiany, pomija 50 many z jaskini i liczy według 1.31: nadwyżka produkcji i mieszkańców przepada.
 
 Potwierdzone lub nowe:
 

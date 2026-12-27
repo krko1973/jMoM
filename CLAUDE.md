@@ -44,6 +44,8 @@ Gra w Javie z dopracowanym, profesjonalnie wyglądającym frontendem, odwzorowuj
 | Scenariusze budowy miast dla ras, z profilem gospodarczym i militarnym, świadoma zmiana względem oryginału (`docs/scenariusze-miast.md`) | ACCEPTED (2026-12-27), szczegóły OPEN |
 | Bazowy scenariusz budowy to scenariusz produktywności: 17 budynków w kolejności z `docs/scenariusz-bazowy.md` | ACCEPTED (2026-12-27) |
 | Nadwyżka produkcji przechodzi na następny projekt, jak w opcji łatki 1.50 | ACCEPTED (2026-12-27) |
+| Nadwyżka mieszkańców ponad pełny tysiąc przechodzi dalej, jak w łatce 1.50; testy porównawcze liczą według 1.31 | ACCEPTED (2026-12-28) |
+| Miasto bez scenariusza i bez zaplanowanej budowy ustawia Housing, jak oryginał; po scenariuszu nadal Trade Goods | ACCEPTED (2026-12-28) |
 | Karta techniczna: przebieg tury i wszystkie rzuty kostką, od pierwszej wersji (`docs/interfejs.md`) | ACCEPTED (2026-12-27) |
 | Drugie, niezależne okno taktyczno-operacyjne obok mapy (`docs/interfejs.md`) | ACCEPTED (2026-12-27), szczegóły OPEN |
 | Limit tur walki: 12 zamiast 50, w walce ręcznej i automatycznej, w pliku zewnętrznym | ACCEPTED (2026-12-27) |

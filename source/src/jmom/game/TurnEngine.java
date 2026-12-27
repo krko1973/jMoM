@@ -88,6 +88,7 @@ public final class TurnEngine {
             production(cities.get(i), r);
             // Produkcja osadników mogła zabrać tysiąc mieszkańców, ale wzrost tej tury policzono wcześniej.
             grow(cities.get(i), r.growth());
+            stopHousing(cities.get(i));
         }
         for (City c : g.cities) if (c.neutral) grow(c, g.report(c).growth());
     }
@@ -161,9 +162,10 @@ public final class TurnEngine {
 
     private void production(City c, CityReport r) {
         if (c.project.kind() == Project.Kind.TRADE_GOODS) {
-            Project next = g.chooseNext(c);
+            // Trade Goods wybrane przez gracza zostaje, dopóki nie ma nic zaplanowanego.
+            Project next = g.planned(c);
             g.journal.step(c.name, "Trade Goods: +" + r.tradeGoods() + " złota");
-            if (!next.equals(c.project)) {
+            if (next != null && !next.equals(c.project)) {
                 c.project = next;
                 g.journal.step(c.name, "Od następnej tury buduje " + next);
             }
@@ -201,12 +203,19 @@ public final class TurnEngine {
                 + (c.progress > 0 ? " (przechodzi " + c.progress + " produkcji)" : ""));
     }
 
+    /** Jak w łatce 1.50 (512): na maksimum ludności Housing zmienia się na Trade Goods. */
+    private void stopHousing(City c) {
+        if (c.project.kind() != Project.Kind.HOUSING || !g.full(c)) return;
+        c.project = Project.TRADE_GOODS;
+        message(c, "maksimum ludności, zamiast Housing teraz Trade Goods");
+    }
+
     private void grow(City c, int growth) {
         if (growth == 0) return;
         int before = c.size();
         int persons = c.persons + growth;
-        // Po przekroczeniu pełnego tysiąca reszta wzrostu z tej tury przepada (Housing na Fandomie).
-        if (persons / 1000 > before) persons = (before + 1) * 1000;
+        // W 1.31 po przekroczeniu pełnego tysiąca reszta wzrostu z tej tury przepada (Housing na Fandomie).
+        if (!config.city.growthCarryOver() && persons / 1000 > before) persons = (before + 1) * 1000;
         c.persons = Math.max(config.city.minPersons(), Math.min(persons, config.city.maxPopulation() * 1000));
         g.journal.step(c.name, "Mieszkańcy: " + c.persons + " (" + (growth > 0 ? "+" : "") + growth + ")");
         if (c.neutral) return;

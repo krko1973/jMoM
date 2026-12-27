@@ -36,6 +36,7 @@ public final class Main {
             Theme.install();
             JFrame window = new JFrame("jMoM");
             Main main = new Main(() -> System.exit(0));
+            window.setIconImages(AppIcon.all());
             window.setContentPane(main.shell);
             window.setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
             window.addWindowListener(new WindowAdapter() {

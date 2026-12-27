@@ -22,7 +22,7 @@ public final class GameConfig {
 
     public record CityRules(int maxPopulation, int minPersons, int starvationLoss, int foodPerGold, int tradeGoodsDivisor,
                             int tradeBonusPerThousand, int shoreBonus, int riverBonus, int minersMineralBonus,
-                            int housingBuildersHall, int housingSawmill, int housingSingle, boolean carryOver) {}
+                            int housingBuildersHall, int housingSawmill, int housingSingle, boolean carryOver, boolean growthCarryOver) {}
 
     public record BuyRules(int fromZero, int upToThird, int above) {}
 
@@ -205,7 +205,8 @@ public final class GameConfig {
                 s.integer("limit_premii_handlowej", 0, 100), s.integer("premia_brzeg", 0, 500), s.integer("premia_rzeka", 0, 500),
                 s.integer("premia_mineralow_gildia", 0, 500), s.integer("housing_builders_hall", 0, 500),
                 s.integer("housing_sawmill", 0, 500),
-                s.integer("housing_jeden_mieszkaniec", 0, 500), s.yesNo("nadwyzka_produkcji_przechodzi"));
+                s.integer("housing_jeden_mieszkaniec", 0, 500), s.yesNo("nadwyzka_produkcji_przechodzi"),
+                s.yesNo("nadwyzka_mieszkancow_przechodzi"));
         s = f.section("zakup");
         buy = new BuyRules(s.integer("mnoznik_od_zera", 1, 100), s.integer("mnoznik_do_jednej_trzeciej", 1, 100),
                 s.integer("mnoznik_powyzej", 1, 100));

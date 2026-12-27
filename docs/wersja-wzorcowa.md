@@ -31,6 +31,7 @@ O zaliczeniu do grupy decyduje podział w artykule [Unofficial Patch 1.50](https
 ## Przyjęte wyjątki spoza poprawek
 
 - Nadwyżka produkcji przechodzi na następny projekt (w 1.50 opcja dodatkowa).
+- Nadwyżka mieszkańców ponad pełny tysiąc przechodzi dalej (213), a na maksimum ludności Housing zmienia się na Trade Goods (512).
 - Własne zmiany jMoM: [scenariusze miast](scenariusze-miast.md), [okno taktyczne i bilansowanie](interfejs.md).
 - Zmiany zasad z grupy C w [nowosci-1.50.md](nowosci-1.50.md).
 

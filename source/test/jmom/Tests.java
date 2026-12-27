@@ -31,6 +31,8 @@ import jmom.world.WorldMap.Pos;
 public final class Tests {
     private static final Path CONFIG = Path.of("konfiguracja");
     private static final GameConfig C = GameConfig.load(CONFIG);
+    /** Zasady 1.31 do porównań z oryginałem: nadwyżka produkcji i mieszkańców przepada. */
+    private static final GameConfig C131 = original();
     private static int failed;
 
     private interface Body {
@@ -45,6 +47,27 @@ public final class Tests {
             failed++;
             System.out.println("BŁĄD  " + name + ": " + t);
             if (!(t instanceof AssertionError)) t.printStackTrace(System.out);
+        }
+    }
+
+    private static GameConfig original() {
+        try {
+            Path dir = Files.createTempDirectory("jmom131");
+            try {
+                try (var files = Files.list(CONFIG)) {
+                    for (Path f : files.toList()) Files.copy(f, dir.resolve(f.getFileName()));
+                }
+                Path rules = dir.resolve("zasady.ini");
+                Files.writeString(rules, Files.readString(rules).replace("_przechodzi = tak", "_przechodzi = nie"));
+                return GameConfig.load(dir);
+            } finally {
+                try (var files = Files.list(dir)) {
+                    for (Path f : files.toList()) Files.delete(f);
+                }
+                Files.delete(dir);
+            }
+        } catch (IOException e) {
+            throw new java.io.UncheckedIOException(e);
         }
     }
 
@@ -215,6 +238,8 @@ public final class Tests {
         test("Głód zmniejsza miasto", Tests::starvation);
         test("Wzrost zatrzymuje się na maksimum", Tests::growthStops);
         test("Housing przyspiesza wzrost", Tests::housing);
+        test("Miasto bez scenariusza: Housing, a na maksimum Trade Goods", Tests::defaultProject);
+        test("Nadwyżka mieszkańców przechodzi dalej, w 1.31 przepada", Tests::growthCarryOver);
         test("Zakup: mnożniki 4, 3 i 2", Tests::buying);
         test("Nadwyżka produkcji przechodzi dalej", Tests::carryOver);
         test("Scenariusz dobudowuje wymagania i pomija niedostępne", Tests::planner);
@@ -327,7 +352,7 @@ public final class Tests {
                 m.at(8 + x, 6 + y).terrain = t;
             }
         }
-        Game g = new Game(C, Plane.ARCANUS, m, 1);
+        Game g = new Game(C131, Plane.ARCANUS, m, 1);
         g.wizard = C.wizards.get("Freya");
         g.gold = 125;
         City c = city(g, "Klackons", 4000, "Barracks", "Smithy", "Builders' Hall");
@@ -386,7 +411,7 @@ public final class Tests {
                 };
             }
         }
-        Game g = new Game(C, Plane.ARCANUS, m, 1);
+        Game g = new Game(C131, Plane.ARCANUS, m, 1);
         g.wizard = C.wizards.get("Merlin");
         g.gold = 125;
         City c = city(g, "Barbarians", 4000, "Barracks", "Smithy", "Builders' Hall");
@@ -406,11 +431,11 @@ public final class Tests {
         eq("tura 9: mana bez 100 ze skarbów", 24, g.mana);
         eq("tura 9: mieszkańcy", 4560, c.persons);
         yes("tura 9: Granary", c.has("Granary"));
+        c.project = Project.of("Sawmill");
         r = g.report(c);
         eq("tura 9: wzrost", 100, r.growth());
         eq("tura 9: produkcja", 6, r.production());
         eq("tura 9: utrzymanie", 3, r.upkeep());
-        c.project = Project.of("Sawmill");
         c.progress = 0;
         g.gold += 10;
 
@@ -528,7 +553,7 @@ public final class Tests {
         m.at(10, 10).mineral = "Gold Ore";
         m.at(11, 12).mineral = "Mithril Ore";
         m.at(10, 13).mineral = "Silver Ore";
-        Game g = new Game(C, Plane.MYRROR, m, 1);
+        Game g = new Game(C131, Plane.MYRROR, m, 1);
         g.wizard = C.wizards.get("Sss'ra");
         g.gold = 100;
         City c = city(g, "Gnolls", 4000, "Barracks", "Smithy", "Builders' Hall");
@@ -815,7 +840,7 @@ public final class Tests {
         eq("wzrost liczy żywność bez limitu 25", 60, g.report(c).growth());
         c.persons = 24990;
         g.nextTurn();
-        eq("reszta ponad pełny tysiąc przepada", 25000, c.persons);
+        eq("najwyżej 25 tysięcy", 25000, c.persons);
     }
 
     private static void housing() {
@@ -827,6 +852,41 @@ public final class Tests {
         // 2 robotników z 4 mieszkańców: 50% + 15% + 10%.
         eq("robotnicy", 2, g.report(c).workers());
         eq("wzrost z Housing", 240, g.report(c).growth());
+    }
+
+    private static void defaultProject() {
+        Game g = new Game(C, Plane.ARCANUS, grass(), 1);
+        City c = city(g, "High Men", 4000);
+        c.project = Project.of("Barracks");
+        c.progress = 29;
+        g.nextTurn();
+        eq("po budowie bez scenariusza", Project.HOUSING, c.project);
+        g.choose(c, Project.TRADE_GOODS);
+        turns(g, 2);
+        eq("Trade Goods wybrane przez gracza zostaje", Project.TRADE_GOODS, c.project);
+        g.setScenario(c, City.Scenario.PRODUKTYWNOSC);
+        eq("scenariusz zaczyna budowę", Project.Kind.BUILDING, c.project.kind());
+        c.progress = 0;
+        g.setScenario(c, City.Scenario.BRAK);
+        eq("bez scenariusza znowu Housing", Project.HOUSING, c.project);
+        g.setScenario(c, City.Scenario.PRODUKTYWNOSC);
+        eq("scenariusz zastępuje Housing", Project.Kind.BUILDING, c.project.kind());
+        g.choose(c, Project.HOUSING);
+        c.persons = 24990;
+        g.nextTurn();
+        eq("na maksimum", Project.TRADE_GOODS, c.project);
+    }
+
+    private static void growthCarryOver() {
+        for (GameConfig config : List.of(C, C131)) {
+            Game g = new Game(config, Plane.ARCANUS, grass(), 1);
+            City c = city(g, "High Men", 4950);
+            c.project = Project.of("Builders' Hall");
+            int growth = g.report(c).growth();
+            yes("przekroczy tysiąc", growth > 50);
+            g.nextTurn();
+            eq("mieszkańcy", config == C ? 4950 + growth : 5000, c.persons);
+        }
     }
 
     private static void buying() {
@@ -897,7 +957,7 @@ public final class Tests {
 
     /** docs/scenariusz-bazowy.md: 11 Grassland, 4 Forest, 2 Hill, 2 Mountain, 2 Shore, High Men od 1000 mieszkańców. */
     private static void baseScenarios() {
-        var expected = Map.of(City.Scenario.PRODUKTYWNOSC, 135, City.Scenario.ZROWNOWAZONY, 148, City.Scenario.BEZPIECZENSTWO, 153);
+        var expected = Map.of(City.Scenario.PRODUKTYWNOSC, 133, City.Scenario.ZROWNOWAZONY, 146, City.Scenario.BEZPIECZENSTWO, 151);
         for (var e : expected.entrySet()) {
             WorldMap m = grass();
             for (Pos p : List.of(new Pos(9, 7), new Pos(11, 7), new Pos(8, 8), new Pos(12, 8))) m.at(p).terrain = Terrain.FOREST;

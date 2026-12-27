@@ -49,19 +49,21 @@ Teren i założenia z [scenariusza bazowego](scenariusz-bazowy.md), własna wła
 
 | Rasa | Koniec listy w turze | Budynki z listy | Ludność | Produkcja | Złoto | Moc |
 |---|---|---|---|---|---|---|
-| Klackons | 80 | 11 | 19 490 | 95 | 62 | 1 |
-| Lizardmen | 87 | 9 | 21 720 | 33 | 36 | 3 |
-| Halflings | 105 | 14 | 20 480 | 66 | 39 | 6 |
-| Trolls | 106 | 11 | 17 490 | 44 | 33 | 3 |
-| Barbarians | 108 | 14 | 22 630 | 63 | 41 | 6 |
-| Gnolls | 109 | 12 | 18 880 | 57 | 38 | 3 |
-| Dwarves (własna lista) | 115 | 13 | 17 140 | 82 | 70 | 6 |
-| Draconians | 130 | 16 | 18 880 | 57 | 35 | 15 |
-| Beastmen | 135 | 17 | 20 240 | 72 | 40 | 16 |
-| High Men, Orcs | 135 | 17 | 20 240 | 72 | 40 | 6 |
-| Nomads | 141 | 17 | 18 880 | 69 | 44 | 6 |
-| Dark Elves | 147 | 17 | 17 490 | 69 | 34 | 23 |
-| High Elves | 147 | 17 | 17 490 | 69 | 34 | 14 |
+| Klackons | 80 | 11 | 20 120 | 98 | 66 | 1 |
+| Lizardmen | 86 | 9 | 22 600 | 34 | 39 | 3 |
+| Halflings | 104 | 14 | 21 210 | 70 | 43 | 6 |
+| Trolls | 104 | 11 | 18 120 | 44 | 35 | 3 |
+| Barbarians | 105 | 14 | 23 680 | 68 | 45 | 6 |
+| Gnolls | 107 | 12 | 19 560 | 61 | 41 | 3 |
+| Dwarves (własna lista) | 113 | 13 | 17 740 | 82 | 70 | 6 |
+| Draconians | 128 | 16 | 19 560 | 61 | 39 | 15 |
+| Beastmen | 133 | 17 | 20 950 | 72 | 40 | 16 |
+| High Men, Orcs | 133 | 17 | 20 950 | 72 | 40 | 6 |
+| Nomads | 138 | 17 | 19 560 | 75 | 50 | 6 |
+| Dark Elves | 144 | 17 | 18 120 | 69 | 36 | 24 |
+| High Elves | 144 | 17 | 18 120 | 69 | 36 | 15 |
+
+Tabela przeliczona 2026-12-28, po zmianie zasady nadwyżki mieszkańców. Uwagi niżej o liście krasnoludów i dopłatach są sprzed zmiany.
 
 - Kolejność budowy liczono dla ludzi. Dla innych ras może nie być najlepsza.
 - Krasnoludy ze wspólną listą z sekcji `[domyslny]` scenariusza bezpieczeństwa kończą 14 budynków w turze 105, czyli szybciej niż z własną listą. Własna lista do przeglądu, `OPEN`.

@@ -3,6 +3,8 @@
 **Status:** kolejność bez wojska ustawiona przez użytkownika jako bazowy scenariusz produktywności (2026-12-27), wpisana jako `produktywnosc` w `scenariusze.ini`. Są tam też scenariusze zrównoważony i bezpieczeństwo. Warianty z wojskiem: propozycje.
 Wzorzec 1.31 z ustalonymi zmianami jMoM. Liczby pochodzą z silnika jMoM, a nie z oryginalnej gry.
 
+**Zmiana 2026-12-28:** nadwyżka mieszkańców ponad pełny tysiąc przechodzi dalej, więc miasta rosną szybciej. Tury ukończenia trzech scenariuszy są przeliczone w silniku. Tabele „Porównanie” i „Warianty z wojskiem”, wykres, procenty najwyższej możliwej wartości i najszybsza kolejność bez dopłat pochodzą sprzed zmiany. Nie sprawdzono, czy przy nowej zasadzie te kolejności nadal są najlepsze.
+
 ## Założenia
 
 - Rasa High Men. Miasto powstało z osady: 1000 mieszkańców, bez budynków. Pierwszy jest Builders' Hall.
@@ -18,20 +20,20 @@ Wzorzec 1.31 z ustalonymi zmianami jMoM. Liczby pochodzą z silnika jMoM, a nie 
 | 1 | Builders' Hall | 27 |
 | 2 | Granary | 37 |
 | 3 | Shrine | 52 |
-| 4 | Sawmill | 62 |
-| 5 | Foresters' Guild | 75 |
-| 6 | Smithy | 77 |
-| 7 | Marketplace | 81 |
-| 8 | Farmers' Market | 86 |
-| 9 | Miners' Guild | 96 |
-| 10 | Temple | 102 |
-| 11 | Library | 104 |
-| 12 | Sages' Guild | 106 |
-| 13 | University | 113 |
-| 14 | Mechanicians' Guild | 126 |
-| 15 | Barracks | 127 |
-| 16 | Bank | 131 |
-| 17 | Alchemists' Guild | 135 |
+| 4 | Sawmill | 61 |
+| 5 | Foresters' Guild | 74 |
+| 6 | Smithy | 76 |
+| 7 | Marketplace | 80 |
+| 8 | Farmers' Market | 85 |
+| 9 | Miners' Guild | 95 |
+| 10 | Temple | 101 |
+| 11 | Library | 102 |
+| 12 | Sages' Guild | 105 |
+| 13 | University | 112 |
+| 14 | Mechanicians' Guild | 125 |
+| 15 | Barracks | 126 |
+| 16 | Bank | 129 |
+| 17 | Alchemists' Guild | 133 |
 
 ![Przebieg rozwoju](scenariusz-bazowy.svg)
 
@@ -79,9 +81,9 @@ Wariantów z wojskiem nie da się jeszcze rozegrać w grze, bo miasta nie produk
 
 Ta sama lista 17 budynków, bez wojska. Cel: równocześnie moc, badania, produkcja i wzrost ludności. Dla każdej z tych czterech wartości policzono sumę z 200 tur i podzielono przez najwyższą możliwą. Wybrano kolejność, w której najsłabszy z czterech wyników jest jak najwyższy. Ta sama kolejność wygrywa też przy 150 i 300 turach.
 
-Builders' Hall 27, Granary 37, Shrine 52, Library 58, Sawmill 67, Foresters' Guild 79, Sages' Guild 85, Temple 93, University 105, Alchemists' Guild 113, Smithy 115, Marketplace 118, Farmers' Market 122, Miners' Guild 131, Mechanicians' Guild 143, Bank 147, Barracks 148.
+Builders' Hall 27, Granary 37, Shrine 52, Library 57, Sawmill 66, Foresters' Guild 78, Sages' Guild 84, Temple 92, University 103, Alchemists' Guild 112, Smithy 113, Marketplace 117, Farmers' Market 120, Miners' Guild 129, Mechanicians' Guild 141, Bank 145, Barracks 146.
 
-| Suma z 200 tur (% najwyższej możliwej) | Produktywność | Zrównoważony |
+| Przed zmianą: suma z 200 tur (% najwyższej możliwej) | Produktywność | Zrównoważony |
 |---|---|---|
 | Moc z budynków | 539 (76%) | 623 (88%) |
 | Badania z budynków | 909 (71%) | 1104 (87%) |
@@ -93,13 +95,13 @@ Builders' Hall 27, Granary 37, Shrine 52, Library 58, Sawmill 67, Foresters' Gui
 
 Ta sama lista. Warunek: w żadnej turze miasto nie dopłaca złota (dochód z nadwyżką żywności co najmniej równy utrzymaniu budynków) i zawsze samo się żywi. Spośród takich kolejności wybrano najbardziej zrównoważoną.
 
-Builders' Hall 27, Granary 37, Shrine 52, Library 58, Sawmill 67, Smithy 70, Marketplace 76, Farmers' Market 82, Sages' Guild 88, Temple 97, University 108, Alchemists' Guild 118, Bank 126, Foresters' Guild 132, Miners' Guild 140, Barracks 141, Mechanicians' Guild 153.
+Builders' Hall 27, Granary 37, Shrine 52, Library 57, Sawmill 66, Smithy 69, Marketplace 75, Farmers' Market 81, Sages' Guild 87, Temple 96, University 107, Alchemists' Guild 116, Bank 125, Foresters' Guild 131, Miners' Guild 139, Barracks 140, Mechanicians' Guild 151.
 
 | | Produktywność | Zrównoważony | Bezpieczeństwo |
 |---|---|---|---|
-| Komplet w turze | 135 | 148 | 153 |
-| Moc, suma z 200 tur | 539 | 623 | 600 |
-| Badania, suma z 200 tur | 909 | 1104 | 1080 |
-| Produkcja, suma z 200 tur | 7284 | 6335 | 6198 |
+| Komplet w turze | 133 | 146 | 151 |
+| Moc, suma z 200 tur | 547 | 628 | 608 |
+| Badania, suma z 200 tur | 921 | 1119 | 1090 |
+| Produkcja, suma z 200 tur | 7443 | 6554 | 6345 |
 
-Najszybsza kolejność bez dopłat kończy w turze 143, ale daje mniej mocy (554) i badań (983). Warunek sprawdzono dla miasta bazowego, podatku 1 i bez wojska.
+Przed zmianą: najszybsza kolejność bez dopłat kończy w turze 143, ale daje mniej mocy (554) i badań (983). Warunek sprawdzono dla miasta bazowego, podatku 1 i bez wojska.

@@ -77,6 +77,7 @@ Dalsze zasady:
 - Profil militarny uzupełnia obrońców, którzy zginęli albo zostali wyprowadzeni.
 - Nowy obrońca **nie przerywa trwającej budowy**. Trafia do kolejki zaraz po niej.
 - Automat nie zaczyna budowy jednostki, na której utrzymanie nie starczy żywności lub złota, i zgłasza to graczowi.
+- Miasto bez scenariusza i bez zaplanowanej budowy ustawia Housing, jak oryginał (`ACCEPTED`, 2026-12-28). Na maksimum ludności przechodzi na Trade Goods. Trade Goods wybrane przez gracza zostaje.
 - Nadwyżka produkcji przechodzi na następny projekt, jak w opcji łatki 1.50 (`ACCEPTED`).
 
 Dlaczego nie przerywać: w oryginale postęp przechodzi na nowy projekt, ale nadwyżka ponad jego koszt przepada ([Production](https://masterofmagic.fandom.com/wiki/Production)). Przykład: 280 z 300 na Miners' Guild i zmiana na Golem za 200 to strata 80 produkcji i kopalnia od zera. W jMoM nadwyżka nie przepadnie, ale przerwanie nadal opóźniłoby kopalnię.

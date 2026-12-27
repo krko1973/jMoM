@@ -292,18 +292,31 @@ public final class Game {
     public void setScenario(City c, City.Scenario s) {
         c.scenario = s;
         journal.step(c.name, s == City.Scenario.BRAK ? "Brak scenariusza" : "Scenariusz: " + s);
-        if (c.project.kind() == Project.Kind.TRADE_GOODS || c.progress == 0 && c.project.kind() == Project.Kind.BUILDING) {
+        if (!c.project.hasCost() || c.progress == 0 && c.project.kind() == Project.Kind.BUILDING) {
             c.project = chooseNext(c);
         }
     }
 
+    /** Następna budowa. Gdy nic nie zaplanowano, miasto bez scenariusza ustawia Housing, jak w oryginale. */
     Project chooseNext(City c) {
+        Project p = planned(c);
+        if (p != null) return p;
+        return c.scenario == City.Scenario.BRAK && !full(c) ? Project.HOUSING : Project.TRADE_GOODS;
+    }
+
+    /** Miasto osiągnęło maksimum ludności, więc Housing nic już nie daje. */
+    boolean full(City c) {
+        return c.size() >= report(c).maxPopulation();
+    }
+
+    /** Budowa z kolejki albo ze scenariusza; null, gdy nic nie zaplanowano. */
+    Project planned(City c) {
         while (!c.queue.isEmpty()) {
             Project p = c.queue.remove(0);
             if (cannotBuild(c, p) == null) return p;
         }
         String b = planner.next(c);
-        return b == null ? Project.TRADE_GOODS : Project.of(b);
+        return b == null ? null : Project.of(b);
     }
 
     /** Cena dokończenia budowy; -1, gdy zakup nie ma sensu albo nie jest możliwy. */

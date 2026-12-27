@@ -26,6 +26,8 @@ cd /home/krko/AI-Workspace/projects/own-products/jMoM/source
 ./uruchom.sh
 ```
 
+Ikona w menu aplikacji: `./skrot.sh` (raz, oraz po przeniesieniu folderu). Zapisuje `jmom.desktop` w `~/.local/share/applications` i `jmom.png` w `~/.local/share/icons/hicolor`.
+
 Testy: `./testy.sh`, około 15 sekund. Sprawdzają logikę, przejście przez całą grę (przyciski, mysz, klawisze) i najmniejsze okno. Nie otwierają okna, a obrazy ekranów zapisują w `build/zrzuty`. Na końcu pojawia się „RAZEM: wszystko działa” albo „RAZEM: SĄ BŁĘDY”. Oba skrypty kompilują kod i korzystają tylko z zainstalowanej Javy 21.
 
 ## Układ
