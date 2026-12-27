@@ -206,6 +206,7 @@ public final class Tests {
         test("Wielkość lądu zmienia wyspę, a na każdej da się zacząć", Tests::landSize);
         test("Oryginał: Freya, Klackons, Shen-khi, tury 1-8", Tests::shenKhi);
         test("Oryginał: Merlin, Barbarians, Hannover i Norport, tury 1-42", Tests::hannover);
+        test("Oryginał: Sss'ra, Gnolls, Creymona i Tiamut, tury 1-45", Tests::creymona);
         test("Wspólne pola: nowa osada zabiera połowę zasobów", Tests::sharedTiles);
         test("Podgląd miejsca pod miasto zgadza się z miastem", Tests::citySite);
         test("Bilans żywności: plan mówi, czy wystarczy", Tests::foodAfter);
@@ -476,7 +477,7 @@ public final class Tests {
         n.houses = 12;
         turns(g, 1);
         yes("tura 38: Norport jest miastem", !n.outpost());
-        n.persons = 1100;
+        eq("Norport: mieszkańcy po przemianie", 1100, n.persons);
         n.project = Project.HOUSING;
         eq("Norport: Housing przy jednym rolniku", 130, g.report(n).growth());
         n.project = Project.of("Builders' Hall");
@@ -504,6 +505,187 @@ public final class Tests {
         eq("tura 42: produkcja", 12, r.production());
         eq("tura 42: złoto stolicy", 6, r.goldIncome());
         eq("tura 42: moc", 11, r.power());
+    }
+
+    /** Gra użytkownika w oryginał, V1.31: docs/porownanie-z-oryginalem.md, piąta seria. Teren odczytany ze zrzutów obu miast. */
+    private static void creymona() {
+        WorldMap m = grass();
+        // Creymona ma środek w (10,8), Tiamut w (10,12).
+        String[] rows = {"-~FH-", "~FGF~", "~HHHG", "FMMHF", "~FMF~", "FFRH~", "RRRH~", "GRMR~", "-RRR-"};
+        for (int y = 0; y < rows.length; y++) {
+            for (int x = 0; x < 5; x++) {
+                m.at(8 + x, 6 + y).terrain = switch (rows[y].charAt(x)) {
+                    case '~' -> Terrain.SHORE;
+                    case 'F' -> Terrain.FOREST;
+                    case 'H' -> Terrain.HILL;
+                    case 'M' -> Terrain.MOUNTAIN;
+                    case 'R' -> Terrain.RIVER;
+                    default -> Terrain.GRASSLAND;
+                };
+            }
+        }
+        m.at(11, 6).mineral = "Mithril Ore";
+        m.at(10, 10).mineral = "Gold Ore";
+        m.at(11, 12).mineral = "Mithril Ore";
+        m.at(10, 13).mineral = "Silver Ore";
+        Game g = new Game(C, Plane.MYRROR, m, 1);
+        g.wizard = C.wizards.get("Sss'ra");
+        g.gold = 100;
+        City c = city(g, "Gnolls", 4000, "Barracks", "Smithy", "Builders' Hall");
+        Pos away = new Pos(11, 8);
+        for (var u : c.race.startingUnits()) g.addUnit(new Unit(u.name(), u.value(), c.race, away));
+        c.extraFarmers = 1;
+        c.project = Project.HOUSING;
+        eq("tura 1: wzrost z Housing", 40, g.report(c).growth());
+        c.project = Project.of("Granary");
+        CityReport r = g.report(c);
+        eq("tura 1: wzrost", 30, r.growth());
+        eq("tura 1: żywność", 6, r.food());
+        eq("tura 1: produkcja", 6, r.production());
+        eq("tura 1: złoto stolicy", 7, r.goldIncome());
+        eq("tura 1: moc", 14, r.power());
+        eq("tura 1: mana na turę", 5, g.manaIncome(g.budget().power()));
+        eq("tura 1: złoto na turę", 4, g.budget().gold());
+        turns(g, 6);
+        eq("tura 7: złoto", 124, g.gold);
+        turns(g, 1);
+        yes("tura 8: Granary", c.has("Granary"));
+        eq("tura 8: mieszkańcy", 4210, c.persons);
+        eq("tura 8: złoto", 128, g.gold);
+        eq("tura 8: mana bez 50 z jaskini", 35, g.mana);
+        c.extraFarmers = 1;
+        c.project = Project.SETTLERS;
+        c.progress = 0;
+        r = g.report(c);
+        eq("tura 8: wzrost", 60, r.growth());
+        eq("tura 8: żywność", 6, r.food());
+        eq("tura 8: produkcja", 7, r.production());
+        eq("tura 8: złoto na turę", 3, g.budget().gold());
+        turns(g, 8);
+        eq("tura 16: mieszkańcy", 4690, c.persons);
+        eq("tura 16: oddziały", 2, g.units.size());
+        turns(g, 1);
+        eq("tura 17: osadnicy gotowi", 3, g.units.size());
+        eq("tura 17: mieszkańcy", 3750, c.persons);
+        eq("tura 17: złoto", 155, g.gold);
+        Unit settlers = g.units.get(2);
+        g.units.remove(settlers);
+        c.garrison.remove(settlers);
+        settlers.pos = away;
+        g.addUnit(settlers);
+        c.project = Project.of("Sawmill");
+        c.progress = 0;
+        r = g.report(c);
+        eq("tura 17: wzrost", 60, r.growth());
+        eq("tura 17: produkcja", 4, r.production());
+        eq("tura 17: złoto na turę", 0, g.budget().gold());
+        eq("tura 17: żywność na turę", 0, g.budget().food());
+        turns(g, 4);
+        eq("tura 21: złoto", 155, g.gold);
+        CityEconomy.Site site = g.economy.site(new Pos(10, 12), c.race, p -> true);
+        eq("Surveyor: limit", 23, site.maxPopulation());
+        eq("Surveyor: produkcja", 21, site.productionBonus());
+        eq("Surveyor: złoto", 20, site.tradeBonus());
+        eq("wspólne pola", 3, site.shared().size());
+        settlers.pos = new Pos(10, 12);
+        City n = g.settle(settlers);
+
+        // Osada od razu zabiera połowę wspólnych pól: bez tego w turze 25 byłoby 4170 mieszkańców i 166 złota.
+        for (int t = 22; t <= 24; t++) {
+            n.houses = 5;
+            turns(g, 1);
+            if (t == 22) eq("tura 22: mieszkańcy", 4000, c.persons);
+        }
+        n.houses = 12;
+        turns(g, 1);
+        yes("tura 25: Tiamut jest miastem", !n.outpost());
+        eq("tura 25: mieszkańcy Tiamut", 1110, n.persons);
+        eq("tura 25: mieszkańcy stolicy", 4150, c.persons);
+        eq("tura 25: złoto", 158, g.gold);
+        n.project = Project.HOUSING;
+        eq("Tiamut: wzrost z Housing", 150, g.report(n).growth());
+        n.project = Project.of("Builders' Hall");
+        r = g.report(n);
+        eq("Tiamut: wzrost", 100, r.growth());
+        eq("Tiamut: żywność", 2, r.food());
+        eq("Tiamut: produkcja", 1, r.production());
+        eq("Tiamut: złoto", 4, r.goldIncome());
+        eq("Tiamut: moc", 1, r.power());
+        r = g.report(c);
+        eq("tura 25: wzrost", 50, r.growth());
+        eq("tura 25: produkcja", 7, r.production());
+        eq("tura 25: złoto stolicy", 5, r.goldIncome());
+        eq("tura 25: złoto na turę", 5, g.budget().gold());
+        eq("tura 25: postęp Sawmill", 41, c.progress);
+        eq("tura 25: cena Sawmill", 118, g.buyPrice(c));
+        g.buy(c);
+        turns(g, 1);
+        yes("tura 26: Sawmill", c.has("Sawmill"));
+        eq("tura 26: złoto", 45, g.gold);
+        c.project = Project.of("Marketplace");
+        c.progress = 0;
+        eq("tura 26: produkcja", 8, g.report(c).production());
+        eq("tura 26: złoto na turę", 3, g.budget().gold());
+
+        turns(g, 7);
+        eq("tura 33: złoto", 66, g.gold);
+        eq("tura 33: mieszkańcy", 4550, c.persons);
+        eq("tura 33: Tiamut", 1910, n.persons);
+        turns(g, 1);
+        eq("tura 34: Tiamut, nadwyżka ponad 2000 przepada", 2000, n.persons);
+        r = g.report(n);
+        eq("Tiamut, 2 tysiące: produkcja", 3, r.production());
+        eq("Tiamut, 2 tysiące: złoto", 5, r.goldIncome());
+        turns(g, 5);
+        yes("tura 39: Marketplace", c.has("Marketplace"));
+        eq("tura 39: mieszkańcy", 4850, c.persons);
+        c.project = Project.of("Farmers' Market");
+        c.progress = 0;
+        eq("tura 39: złoto stolicy", 7, g.report(c).goldIncome());
+        turns(g, 3);
+        eq("tura 42: złoto", 104, g.gold);
+        eq("tura 42: mieszkańcy", 5000, c.persons);
+        r = g.report(c);
+        eq("tura 42: buntownicy bez garnizonu", 1, r.rebels());
+        eq("tura 42: żywność", 8, r.food());
+        for (Unit u : g.units) {
+            u.pos = c.pos;
+            c.garrison.add(u);
+        }
+        r = g.report(c);
+        eq("tura 42: buntownicy z dwoma oddziałami", 0, r.rebels());
+        eq("tura 42: produkcja", 10, r.production());
+        eq("tura 42: złoto stolicy", 9, r.goldIncome());
+        turns(g, 2);
+        eq("tura 44: złoto", 118, g.gold);
+        eq("tura 44: mieszkańcy", 5100, c.persons);
+        eq("tura 44: Tiamut", 3000, n.persons);
+        r = g.report(n);
+        eq("Tiamut, 3 tysiące: wzrost", 90, r.growth());
+        eq("Tiamut, 3 tysiące: żywność", 4, r.food());
+        eq("Tiamut, 3 tysiące: produkcja", 3, r.production());
+        eq("Tiamut, 3 tysiące: złoto", 6, r.goldIncome());
+        eq("Tiamut, 3 tysiące: postęp Builders' Hall", 39, n.progress);
+        eq("tura 44: złoto na turę", 9, g.budget().gold());
+        eq("tura 44: cena Farmers' Market", 112, g.buyPrice(c));
+        g.buy(c);
+        c.extraFarmers--;
+        eq("tura 44: złoto na turę bez trzeciego rolnika", 8, g.budget().gold());
+        turns(g, 1);
+        yes("tura 45: Farmers' Market", c.has("Farmers' Market"));
+        eq("tura 45: złoto", 14, g.gold);
+        eq("tura 45: mieszkańcy", 5150, c.persons);
+        eq("tura 45: mana bez 50 z jaskini", 220, g.mana);
+        c.project = Project.of("Library");
+        c.progress = 0;
+        c.extraFarmers = 1;
+        r = g.report(c);
+        eq("tura 45: rolnicy", 1, r.farmers());
+        eq("tura 45: wzrost", 90, r.growth());
+        eq("tura 45: żywność", 7, r.food());
+        eq("tura 45: produkcja", 15, r.production());
+        eq("tura 45: złoto na turę", 6, g.budget().gold());
+        eq("tura 45: żywność na turę", 1, g.budget().food());
     }
 
     private static void turns(Game g, int n) {
@@ -789,7 +971,7 @@ public final class Tests {
             eq("zmiana pokazywana w panelu", change, o.housesChange);
         }
         yes("osada skończyła jako miasto albo wymarła", !o.outpost());
-        if (g.cities.contains(o)) yes("domek to 100 osób", o.persons >= 1000 && o.persons <= 1200 && o.persons % 100 == 0);
+        if (g.cities.contains(o)) eq("nowe miasto: 1000 i wzrost dla wielkości 0", 1160, o.persons);
     }
 
     private static void settlers() {

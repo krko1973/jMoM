@@ -107,9 +107,10 @@ public final class TurnEngine {
             g.cities.remove(c);
             message(c, "osada wymarła");
         } else if (c.houses >= rules.cityHouses()) {
-            // Domek to 100 osób: Norport na zrzucie przeszedł z 8 domków od razu na 1100 mieszkańców.
-            c.persons = c.houses * 100;
+            // Nowe miasto ma 1000 mieszkańców i od razu rośnie, a wzrost liczy się jeszcze dla wielkości 0.
+            // Tak wychodzi na zrzutach z 1.31: Norport 1100, Tiamut 1110.
             c.houses = 0;
+            c.persons = 1000 + Math.max(0, g.report(c).growth());
             c.project = g.chooseNext(c);
             message(c, "osada stała się miastem, buduje " + c.project);
         } else {

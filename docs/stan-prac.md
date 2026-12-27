@@ -1,6 +1,6 @@
 # Stan prac
 
-**Stan na:** 2026-12-27. Punkt startowy dla nowego czatu. Decyzje są w `CLAUDE.md`, szczegóły w pozostałych plikach `docs/`.
+**Stan na:** 2026-12-28. Punkt startowy dla nowego czatu. Decyzje są w `CLAUDE.md`, szczegóły w pozostałych plikach `docs/`.
 
 ## Co działa
 
@@ -8,9 +8,9 @@ Nowa gra w krokach, mapa samotnej wyspy, ruch i rozkazy oddziałów, miasta ze s
 
 ## Co robimy teraz
 
-Użytkownik gra w oryginał (1.31) kolejnymi rasami po 25–30 tur, wyłącznie ekonomicznie, i robi zrzuty do `/home/krko/Pictures/Screenshots`. Na jego znak agent czyta nowe zrzuty, odtwarza grę w silniku, dopisuje test i serię w `porownanie-z-oryginalem.md`. Gotowe: Klackons (`shenKhi`), Barbarians (`hannover`). Zostało 12 ras.
+Użytkownik gra w oryginał (1.31) kolejnymi rasami po 25–30 tur, wyłącznie ekonomicznie, i robi zrzuty do `/home/krko/Pictures/Screenshots`. Na jego znak agent czyta nowe zrzuty, odtwarza grę w silniku, dopisuje test i serię w `porownanie-z-oryginalem.md`. Gotowe: Klackons (`shenKhi`), Barbarians (`hannover`), Gnolls (`creymona`). Zostało 11 ras. Ostatni przejrzany zrzut: `Screenshot_2026-12-28_00-00-06.png`.
 
-- Numer tury liczymy z daty albo many (+3 na turę przy mocy 10, +4 po Shrine).
+- Numer tury liczymy z daty albo many (+3 na turę przy mocy 10, +4 po Shrine, +5 przy mocy 14).
 - W testach wyłączony jest automatyczny bilans żywności, bo oryginał go nie ma.
 - Zrzutów nie kopiujemy do repozytorium.
 
@@ -22,9 +22,8 @@ Użytkownik gra w oryginał (1.31) kolejnymi rasami po 25–30 tur, wyłącznie 
 
 ## Do ustalenia ze zrzutów
 
-- Czy osada od razu zabiera miastu połowę wspólnych pól.
-- Czy nowe miasto zaczyna z liczbą domków × 100 mieszkańców (na razie jeden przypadek).
-- Złoto na start na poziomach Easy, Normal i Hard.
+- Złoto na start na poziomach Normal i Hard (Easy: 100). Hipoteza: 75 i 50.
+- Czy kolejne nowe miasta też zaczynają od 1000 mieszkańców i wzrostu dla wielkości 0 (zgadzają się dwa przypadki).
 
 ## Odłożone
 

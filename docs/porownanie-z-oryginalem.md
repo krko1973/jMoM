@@ -1,6 +1,6 @@
 # Porównanie z oryginalną grą
 
-**Status:** odczyt z czterech serii zrzutów użytkownika (2026-12-27), do przeglądu. Wersja gry: V1.31 (menu na zrzucie z drugiej serii). Pierwsza seria: Myrror, Dwarves, prawdopodobnie najwyższy poziom trudności.
+**Status:** odczyt z pięciu serii zrzutów użytkownika (2026-12-27 i 2026-12-28), do przeglądu. Wersja gry: V1.31 (menu na zrzucie z drugiej serii). Pierwsza seria: Myrror, Dwarves, prawdopodobnie najwyższy poziom trudności.
 
 Zrzuty zostają poza repozytorium.
 
@@ -119,15 +119,58 @@ Potwierdzone lub nowe:
 - Nadwyżka mieszkańców ponad pełny tysiąc przepada (5000 w turze 14, 6000 w turze 24). Łatka 1.50 przenosi ją dalej (punkt 213). jMoM działa jak 1.31: `OPEN`.
 - Surveyor liczy wspólne pola od razu po połowie, a nieodkrytych nie liczy wcale: przed odkryciem terenu pokazywał dla tego samego miejsca 13, +10%, +10%.
 - Miasto z jednym mieszkańcem ma z Housing stałe +50% ([Housing](https://masterofmagic.fandom.com/wiki/Housing)).
-- Domki Norport od tury 32: 3, 3, 3, 5, 8, 8, w turze 38 miasto. 8 domków + 3 = 11, a mieszkańców było 1100. Przyjęte: domek to 100 osób, a zwykły wzrost zaczyna się od następnej tury. Fandom ([Town](https://masterofmagic.fandom.com/wiki/Town)) pisze o 1000 mieszkańców, więc to wniosek z jednego przypadku, do sprawdzenia w kolejnych grach.
+- Domki Norport od tury 32: 3, 3, 3, 5, 8, 8, w turze 38 miasto. 8 domków + 3 = 11, a mieszkańców było 1100. Pierwszy wniosek (domek to 100 osób) obaliła piąta seria: miasto zaczyna od 1000 i od razu rośnie.
 - Oryginał ustawia Housing na starcie, po ukończeniu budynku i w nowym mieście. jMoM bez scenariusza ustawia Trade Goods: `OPEN`.
 - Podatek 1 jest ustawiony na starcie.
 - Sage Master: badania 5 zamiast 4 na turę. W jMoM jeszcze nie działa.
 - Bez strażników: 50 many (dwa razy) i 10 złota.
 - Brak żywności dla wojska: gra pyta przed końcem tury, czy pozwolić oddziałom umrzeć (No / Yes).
-- Czy osada od razu zabiera połowę wspólnych pól, nadal nie wiadomo: w turach 32–38 oba warianty dają tę samą liczbę mieszkańców. Potrzebny zrzut stolicy, gdy osada jest jeszcze osadą.
+- Czy osada od razu zabiera połowę wspólnych pól, z tej gry nie wiadomo: w turach 32–38 oba warianty dają tę samą liczbę mieszkańców. Rozstrzygnęła to piąta seria.
 
 Przy okazji poprawione: koszt i utrzymanie osadników zależą od rasy (`rasy.ini`), od 60 produkcji i 2 złota do 180 i 4 u trolli (Fandom, strony osadników). Wcześniej wszystkie rasy płaciły 60 i 2.
+
+## Piąta seria: 66 zrzutów, tury 1–45 (2026-12-27, 23:49 – 2026-12-28, 00:00)
+
+Ustawienia: Easy, jeden przeciwnik, Medium, Normal. Sss'ra, Myrran, 4 księgi Life, 4 Chaos. Gnolls na Myrrorze, miasto Creymona, druga osada Tiamut. Cała gra jest testem `creymona` w `Tests.java`.
+
+Teren z map na ekranach miast (oznaczenia jak wyżej, `R` rzeka). Tiamut leży 4 pola na południe; trzy pola są wspólne. Rodzaju terenu pod minerałami i pod stolicą nie widać: podany układ jest dobrany tak, żeby zgadzały się wzrost, produkcja i Surveyor.
+
+```
+Creymona   Tiamut
+ ~FH        FMF
+~FGF~      FFRH~
+~HHHG      RRRH~
+FMMHF      GRMR~
+ FMF        RRR
+```
+
+Minerały: Mithril na północny wschód od Creymony (H w pierwszym rzędzie), Gold Ore na wspólnym polu (M), Mithril na wschód od Tiamut (H), Silver Ore na południe (M).
+
+| Wartość | Oryginał | jMoM |
+|---|---|---|
+| Tura 1, 3 rolników: żywność / produkcja / wzrost / moc | 6 / 6 / +30 / 14 | 6 / 6 / +30 / 14 |
+| Wzrost z Housing w turze 1 | +40 | +40 |
+| Tura 8, po Granary: mieszkańcy, wzrost, złoto | 4210, +60, 128 | 4210, +60, 128 |
+| Tura 17: osadnicy gotowi, mieszkańcy, złoto | 3750, 155 | 3750, 155 |
+| Surveyor dla Tiamut: limit, produkcja, złoto | 23, +21%, +20% | 23, +21%, +20% |
+| Tura 25: mieszkańcy stolicy, złoto, cena Sawmill | 4150, 158, 118 | 4150, 158, 118 |
+| Tiamut zaraz po przemianie: mieszkańcy, wzrost, z Housing | 1110, +100, +150 | było 1100–1200, poprawione |
+| Tura 33: Tiamut, stolica, złoto | 1910, 4550, 66 | 1910, 4550, 66 |
+| Tura 42: mieszkańcy, złoto, buntownicy bez garnizonu i z dwoma oddziałami | 5000, 104, 1 / 0 | 5000, 104, 1 / 0 |
+| Tura 44: złoto, cena Farmers' Market | 118, 112 | 118, 112 |
+| Tura 45, 1 rolnik i 4 robotników: wzrost, żywność, produkcja | +90, 7, 15 | +90, 7, 15 |
+
+Test ustawia ręcznie domki osady i turę przemiany, pomija 50 many z jaskini i zeruje nadwyżkę produkcji, która w 1.31 przepada.
+
+Potwierdzone lub nowe:
+
+- **Osada od razu zabiera miastu połowę wspólnych pól.** Osada stanęła w turze 21. Stolica rosła od tury 22 po 50 na turę zamiast po 60 i miała w turze 25 dokładnie 4150 mieszkańców i 158 złota. jMoM już tak działał.
+- **Nowe miasto ma 1000 mieszkańców i w tej samej turze rośnie, a wzrost liczy się dla wielkości 0.** Tiamut: 1000 + 110 = 1110. Norport: 1000 + 100 = 1100. Zgadza się to z 1000 mieszkańców na Fandomie i z oboma zrzutami. Wniosek z dwóch przypadków. jMoM poprawiony.
+- Złoto na start na Easy: 100. Razem z Intro (125) i Impossible (25) pasuje to do kroku co 25, czyli Normal 75 i Hard 50. To hipoteza. Pierwsza seria (75 złota) byłaby wtedy na poziomie Normal, a nie na najwyższym.
+- Domki Tiamut od tury 21: 3, 4, 7, 9, w turze 25 miasto. Pasuje do wzrostu o 1–3 domki.
+- Sss'ra ma Myrran, a mimo to może wybrać rasę Arcanusa. jMoM też na to pozwala.
+- Rasa zgadza się z `rasy.ini`: wzrost −10, osadnicy za 60 produkcji i 2 złota, Swordsmen za 1 złoto. Mithril daje 1 mocy, Gold Ore 3 złota (wspólne 1), Silver Ore 2.
+- Bez strażników: jaskinia z 50 many.
 
 ## Plan: baza startowa dla każdej rasy (użytkownik, 2026-12-27)
 
