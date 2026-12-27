@@ -1,0 +1,9 @@
+# Grafiki z zewnętrznych źródeł: tylko lokalnie, nigdy w repozytorium
+/assets-local/
+
+# Lokalne bazy wiedzy z cudzymi tekstami
+/knowledge-local/
+
+# Wynik kompilacji i zapisane dzienniki gry
+/source/build/
+/source/dziennik-*.txt
