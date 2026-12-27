@@ -26,7 +26,7 @@ cd /home/krko/AI-Workspace/projects/own-products/jMoM/source
 ./uruchom.sh
 ```
 
-Testy logiki: `./testy.sh`. Oba skrypty kompilują kod i korzystają tylko z zainstalowanej Javy 21.
+Testy: `./testy.sh`, około 15 sekund. Sprawdzają logikę, przejście przez całą grę (przyciski, mysz, klawisze) i najmniejsze okno. Nie otwierają okna, a obrazy ekranów zapisują w `build/zrzuty`. Na końcu pojawia się „RAZEM: wszystko działa” albo „RAZEM: SĄ BŁĘDY”. Oba skrypty kompilują kod i korzystają tylko z zainstalowanej Javy 21.
 
 ## Układ
 
@@ -39,7 +39,8 @@ Testy logiki: `./testy.sh`. Oba skrypty kompilują kod i korzystają tylko z zai
 | `src/jmom/city` | Wzory gospodarki miasta i wybór następnej budowy |
 | `src/jmom/game` | Stan gry, działania gracza, fazy tury |
 | `src/jmom/ui` | Ekran. Reszta kodu od niego nie zależy |
-| `test/` | Testy logiki |
+| `test/jmom/Tests.java` | Testy logiki, w tym gry odtworzone z oryginału |
+| `test/jmom/ui` | Testy ekranów: `Walkthrough` (przejście przez grę), `SmallWindows` (małe okna), `Screen` (wspólna obsługa) |
 
 Losowość w rozgrywce przechodzi przez `Dice`, dzięki czemu każdy rzut trafia do dziennika. Budowa mapy ma osobny generator i nie jest zapisywana rzut po rzucie.
 

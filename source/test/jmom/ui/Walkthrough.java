@@ -1,0 +1,300 @@
+package jmom.ui;
+
+import java.util.Comparator;
+import java.util.List;
+import java.util.Objects;
+import java.util.Set;
+import javax.swing.JLabel;
+import jmom.city.City;
+import jmom.city.Project;
+import jmom.city.Unit;
+import jmom.config.Plane;
+import jmom.game.Game;
+import jmom.world.WorldMap.Pos;
+
+/** Przechodzi przez grę tak jak gracz: od ekranu startowego do wyjścia. Argument: folder na obrazy. */
+public final class Walkthrough {
+    private static final int INFO_WIDTH = 288;
+
+    private final Screen s;
+    private Game g;
+    private City capital;
+
+    private Walkthrough(Screen s) {
+        this.s = s;
+    }
+
+    public static void main(String[] args) throws Exception {
+        Walkthrough w = new Walkthrough(new Screen(args[0]));
+        w.newGameMyrror();
+        w.newGameArcanus();
+        w.menu();
+        w.openingCity();
+        w.orders();
+        w.rightButton();
+        w.missingFood();
+        w.settlersPreview();
+        w.exploring();
+        w.leavingAndReturning();
+        w.wholeMap();
+        w.outpost();
+        w.exit();
+        Screen.finish("Przejście przez grę");
+    }
+
+    private void newGameMyrror() throws Exception {
+        s.picture("1-start");
+        s.press("Nowa gra", "Impossible");
+        s.picture("2a-swiat");
+        s.press("Dalej");
+        Screen.check("bez wyboru czarodzieja nie ma Dalej", !s.enabled("Dalej"));
+        s.press("Ariel");
+        s.picture("2b-czarodziej");
+        s.press("Dalej");
+        Screen.check("Ariel nie ma ras Myrroru", !s.enabled("Dwarves") && !s.enabled("Wybierz rasę"));
+        s.press("High Men");
+        s.picture("2c-rasa-arcanus");
+        s.press("Wstecz", "Własny", "Dalej");
+        Screen.check("na początku jest 11 punktów", !s.enabled("Wydaj wszystkie punkty") && !s.enabled("Archmage"));
+        s.press("Myrran");
+        for (int i = 0; i < 8; i++) s.press("Life +");
+        s.picture("2d-ksiegi");
+        Screen.check("koniec punktów", !s.enabled("Life +") && !s.enabled("Death +"));
+        s.press("Dalej", "Dwarves", "Zielony");
+        s.picture("2e-rasa-myrror");
+        s.press("Rozpocznij grę");
+        Screen.check("gra na Myrrorze z 8 księgami", s.game().plane == Plane.MYRROR && s.game().wizard.bookCount() == 8);
+        s.picture("3-myrror");
+    }
+
+    private void newGameArcanus() throws Exception {
+        s.escape();
+        s.press("Nowa gra");
+        s.escape();
+        Screen.check("Escape wraca do gry", s.shows("Next Turn"));
+        s.escape();
+        s.press("Nowa gra", "Dalej", "Jafar", "Dalej", "High Men", "Rozpocznij grę");
+        s.picture("4a-gra");
+        g = s.game();
+        capital = g.playerCities().get(0);
+        s.hover(capital.pos);
+        s.picture("4b-gra-miasto-pod-kursorem");
+    }
+
+    private void menu() throws Exception {
+        s.escape();
+        s.go();
+        Screen.check("G nie działa pod menu", !s.targeting());
+        s.picture("5-menu");
+        Screen.check("menu pod Escape", s.shows("Wróć do gry"));
+        s.escape();
+        Screen.check("Escape zamyka menu", !s.shows("Wróć do gry"));
+    }
+
+    private void openingCity() throws Exception {
+        s.leftClick(capital.pos);
+        Screen.check("jedno kliknięcie nie otwiera miasta", !s.shows("Wróć do mapy"));
+        s.doubleClick(capital.pos);
+        Screen.check("dwuklik otwiera miasto", s.shows("Wróć do mapy"));
+        s.escape();
+        s.rightClick(capital.pos);
+        Screen.check("prawy przycisk otwiera miasto", s.shows("Wróć do mapy"));
+        s.picture("6-miasto");
+        s.press("Wróć do mapy");
+        Screen.check("powrót do mapy", !s.shows("Wróć do mapy"));
+    }
+
+    private void orders() throws Exception {
+        Unit first = g.units.get(0), second = g.units.get(1);
+        Screen.check("kliknięcie w miasto bierze cały stos", s.chosen().size() == 2);
+        s.press(second.name);
+        Screen.check("kliknięcie na liście bierze jeden", s.chosen().equals(Set.of(second)));
+        s.press(first.name);
+        Screen.check("kliknięcie w drugi przełącza", s.chosen().equals(Set.of(first)));
+        s.picture("7a-panel");
+
+        List<Pos> free = g.map.positions().stream().filter(p -> p.distance(capital.pos) == 2 && g.explored(p) && !g.guarded(p)
+                && g.cityAt(p) == null && g.path(capital.pos, p) != null && g.path(capital.pos, p).size() == 2).toList();
+        s.go();
+        s.leftClick(free.get(0));
+        s.picture("7b-po-rozkazie");
+        s.closeMessages();
+        Screen.check("po rozkazie zaznaczony jest drugi oddział", s.chosen().equals(Set.of(second)));
+        Pos target = first.target;
+        s.go();
+        s.leftClick(free.get(free.size() - 1));
+        s.closeMessages();
+        Screen.check("drugi rozkaz nie zmienia celu pierwszego oddziału",
+                Objects.equals(target, first.target) && !Objects.equals(first.target, second.target));
+        s.picture("7c-wszystko-gotowe");
+
+        capital.project = Project.HOUSING;
+        s.leftClick(capital.pos);
+        s.picture("7d-housing");
+        s.press(capital.name + ": Housing");
+        Screen.check("wiersz listy otwiera miasto i odhacza je", s.shows("Wróć do mapy") && g.idleCities().isEmpty());
+        s.press("Wróć do mapy");
+        capital.project = Project.of("Builders' Hall");
+    }
+
+    private void rightButton() {
+        Unit u = g.units.get(0);
+        for (int i = 0; i < 3 && u.pos.equals(capital.pos); i++) {
+            s.press("Next Turn");
+            s.closeMessages();
+        }
+        u.moved = false;
+        u.target = null;
+        u.staying = false;
+        s.leftClick(u.pos);
+        Pos before = u.pos;
+        s.hover(capital.pos);
+        Screen.check("podpowiedź mówi o wysłaniu oddziału", info("details").getText().contains("wyślij"));
+        s.rightClick(capital.pos);
+        Screen.check("prawy przycisk na mieście wysyła oddział", !s.shows("Wróć do mapy") && !u.pos.equals(before)
+                && (u.pos.equals(capital.pos) || capital.pos.equals(u.target)));
+        s.chosen().clear();
+        s.rightClick(capital.pos);
+        Screen.check("prawy przycisk bez oddziału otwiera miasto", s.shows("Wróć do mapy"));
+        s.press("Wróć do mapy");
+    }
+
+    private void missingFood() throws Exception {
+        for (int i = 0; i < 9; i++) g.messages.add("Testowe wydarzenie numer " + i + ", na tyle długie, że się łamie");
+        g.autoFood = false;
+        capital.extraFarmers = 0;
+        for (int i = 0; i < 4; i++) g.addUnit(new Unit("Spearmen", 1, capital.race, capital.pos));
+        s.leftClick(capital.pos);
+        s.picture("8a-brak-zywnosci");
+        Screen.check("brak żywności widać", s.shows("Zbilansuj żywność"));
+        s.press("Zbilansuj żywność");
+        s.picture("8b-plan");
+        s.escape();
+        for (int i = 0; i < 4; i++) remove(g.units.get(g.units.size() - 1));
+        g.messages.clear();
+        g.autoFood = true;
+        s.leftClick(capital.pos);
+    }
+
+    private void settlersPreview() throws Exception {
+        Unit settlers = new Unit(Unit.SETTLERS, 1, capital.race, capital.pos);
+        g.addUnit(settlers);
+        s.leftClick(capital.pos);
+        s.select(settlers);
+        Screen.check("osadnicy są zaznaczeni", s.chosen().contains(settlers));
+        s.hover(new Pos(capital.pos.x() + 2, capital.pos.y()));
+        s.picture("9a-za-blisko");
+        Pos site = g.map.positions().stream().filter(p -> g.explored(p) && g.economy.settleObstacle(p) == null).findFirst().orElse(null);
+        if (site == null) {
+            site = g.map.positions().stream().filter(p -> g.economy.settleObstacle(p) == null)
+                    .min(Comparator.comparingInt(p -> p.distance(capital.pos))).orElseThrow();
+            Unit scout = new Unit("Zwiadowca", 0, capital.race, site);
+            g.addUnit(scout);
+            remove(scout);
+        }
+        s.hover(site);
+        s.picture("9b-podglad-miasta");
+        remove(settlers);
+        s.leftClick(capital.pos);
+    }
+
+    /** Jeden oddział przez 60 tur chodzi do najbliższego nieodkrytego pola. */
+    private void exploring() throws Exception {
+        long before = known();
+        Unit u = g.units.get(0);
+        int turn = 0;
+        for (; turn < 60; turn++) {
+            s.closeMessages();
+            var unknown = g.map.positions().stream()
+                    .filter(p -> !g.explored(p) && p.x() > 2 && p.y() > 2 && p.x() < g.map.width - 3 && p.y() < g.map.height - 3
+                            && g.path(u.pos, p) != null)
+                    .min(Comparator.comparingInt(p -> p.distance(u.pos)));
+            if (unknown.isEmpty()) break;
+            if (u.target == null && !u.moved) {
+                if (!s.chosen().contains(u)) s.leftClick(u.pos);
+                if (!s.chosen().contains(u)) s.select(u);
+                s.go();
+                if (!s.targeting()) throw new IllegalStateException("Klawisz G nie działa");
+                s.leftClick(unknown.get());
+            }
+            s.closeMessages();
+            s.press("Next Turn");
+            if (s.shows("Mimo to zakończ turę")) s.press("Zbilansuj żywność");
+            if (turn == 25) s.picture("10-odkrywanie");
+        }
+        Screen.check("odkryto nowe pola: " + before + " -> " + known() + " w turach: " + turn, known() > before);
+        s.closeMessages();
+        if (s.shows("Wróć")) s.press("Wróć");
+    }
+
+    private void leavingAndReturning() throws Exception {
+        s.escape();
+        s.press("Wyjście");
+        s.picture("11-wyjscie");
+        s.press("Zostań");
+        Screen.check("Zostań nie zamyka gry", !s.closed);
+        s.escape();
+        s.press("Nowa gra");
+        s.escape();
+        Screen.check("anulowanie nowej gry wraca do gry", s.shows("Next Turn"));
+    }
+
+    private void wholeMap() throws Exception {
+        s.revealMap();
+        int widest = 0;
+        for (Pos p : g.map.positions()) {
+            s.hover(p);
+            widest = Math.max(widest, Math.max(info("title").getPreferredSize().width, info("details").getPreferredSize().width));
+        }
+        Screen.check("opis każdego pola mieści się w panelu: " + widest + " z " + INFO_WIDTH, widest <= INFO_WIDTH);
+        s.picture("12-cala-mapa");
+    }
+
+    private void outpost() throws Exception {
+        Unit settlers = new Unit(Unit.SETTLERS, 1, capital.race, capital.pos);
+        g.addUnit(settlers);
+        s.select(settlers);
+        // Miejsce z możliwie wieloma wspólnymi polami i minerałami, żeby podgląd miał co pokazać.
+        Pos site = g.map.positions().stream().filter(p -> g.economy.settleObstacle(p) == null).max(Comparator.comparingInt(p -> {
+            var e = g.economy.site(p, capital.race, g::explored);
+            return e.shared().size() * 3 + e.minerals().size() * 4;
+        })).orElseThrow();
+        s.hover(site);
+        s.picture("13a-wspolne-pola");
+        s.hover(new Pos(capital.pos.x() + 1, capital.pos.y() + 1));
+        s.picture("13b-za-blisko");
+        settlers.pos = site;
+        City outpost = g.settle(settlers);
+        s.chosen().clear();
+        s.refresh();
+        Screen.check("osada powstała", outpost.outpost() && g.playerCities().contains(outpost));
+        s.leftClick(capital.pos);
+        s.hover(site);
+        s.picture("13c-osada");
+        for (int i = 0; i < 2; i++) {
+            s.press("Next Turn");
+            if (s.shows("Mimo to zakończ turę")) s.press("Mimo to zakończ turę");
+            s.closeMessages();
+        }
+        s.picture("13d-osada-po-dwoch-turach");
+    }
+
+    private void exit() {
+        s.escape();
+        s.press("Wyjście", "Wyjdź");
+        Screen.check("Wyjdź zamyka grę", s.closed);
+    }
+
+    private JLabel info(String name) {
+        return Screen.field(Screen.field(s.gameScreen(), "info"), name);
+    }
+
+    private long known() {
+        return g.map.positions().stream().filter(g::explored).count();
+    }
+
+    private void remove(Unit u) {
+        g.units.remove(u);
+        for (City c : g.cities) c.garrison.remove(u);
+    }
+}

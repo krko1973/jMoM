@@ -27,6 +27,7 @@ Gra w Javie z dopracowanym, profesjonalnie wyglądającym frontendem, odwzorowuj
 |---|---|
 | Repozytorium w głównym folderze jMoM, kod w `source/` | ACCEPTED (2026-12-27) |
 | Stała zgoda na dodawanie testów automatycznych logiki gry (walka, ekonomia, magia) | ACCEPTED (2026-12-27) |
+| Testy ekranów gry (`source/test/jmom/ui`) są obowiązkową częścią projektu, obok testów logiki | ACCEPTED (2026-12-27) |
 | Wersja Javy i narzędzie budowania | OPEN; etap 1 działa na Javie 21 bez narzędzia budowania (`docs/technologia.md`) |
 | Technologia frontendu | OPEN; rekomendacja i etap 1: Swing (`docs/technologia.md`) |
 | Okno gry ze zwykłą ramką systemu (zmiana z okna bez ramek, 2026-12-27), treść najwyżej 1920 × 1080; ekrany według `docs/interfejs.md`, uzgadniane po kolei | ACCEPTED (2026-12-27) |
@@ -55,7 +56,7 @@ Status `ACCEPTED` nadaje tylko użytkownik. Nie traktuj pozycji `OPEN` jako rozs
 ## Zasady pracy
 
 - Nie zaczynaj implementacji ani nie instaluj zależności bez wyraźnego polecenia użytkownika.
-- Testy spoza logiki gry (np. interfejsu) wymagają osobnej zgody.
+- Po każdej zmianie w grze uruchom `source/testy.sh` (logika i ekrany). Nowe ekrany i funkcje dopisuj do testów.
 - Commit wykonuj na prośbę użytkownika. Push i publikacja zawsze wymagają wyraźnej zgody.
 - Nie dodawaj do repozytorium plików ani zasobów z oryginalnej gry, także w postaci scalonej. Prawa do nich nadal obowiązują.
 - Zasady gry opisuj w `docs/` własnymi słowami, z linkiem do źródła.
