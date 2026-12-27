@@ -107,6 +107,7 @@ Trzy części: mapa (wycinek świata), górne menu i prawy panel.
 | Magic | Podział mocy, umiejętność, dyplomacja |
 | Info | Rozwijana lista doradców, klawisze F1–F9 |
 | Plane | Przełączenie Arcanus / Myrror |
+| Symulacja pojedynku (po prawej) | Dodatek jMoM: próbna walka dwóch jednostek |
 
 | Klawisz | Doradca | Co pokazuje |
 |---|---|---|
@@ -184,7 +185,9 @@ Propozycja Claude'a, `OPEN`: przy żywności wybierać miasta, które na jednost
 
 ## Walka
 
-Licznik tur względem limitu, np. „5 z 12”.
+Licznik tur względem limitu, np. „5 z 25”.
+
+Symulacja pojedynku (użytkownik, 2026-12-28): przycisk po prawej stronie górnej belki otwiera okienko z wyborem dwóch jednostek i walką tura po turze. Opis: [symulator-walki.md](symulator-walki.md). Wygląd czeka na ocenę użytkownika.
 
 ## Karta techniczna (użytkownik, 2026-12-27)
 

@@ -1,10 +1,16 @@
 package jmom.ui;
 
+import java.awt.Component;
+import java.awt.Container;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
+import javax.swing.JCheckBox;
+import javax.swing.JComboBox;
+import javax.swing.JEditorPane;
 import javax.swing.JLabel;
+import javax.swing.JTable;
 import jmom.city.City;
 import jmom.city.Project;
 import jmom.city.Unit;
@@ -30,6 +36,7 @@ public final class Walkthrough {
         w.newGameArcanus();
         w.menu();
         w.openingCity();
+        w.duel();
         w.orders();
         w.rightButton();
         w.missingFood();
@@ -102,6 +109,78 @@ public final class Walkthrough {
         s.picture("6-miasto");
         s.press("Wróć do mapy");
         Screen.check("powrót do mapy", !s.shows("Wróć do mapy"));
+    }
+
+    private void duel() throws Exception {
+        int turn = g.turn, rolls = g.journal.entries().size();
+        s.press("Symulacja pojedynku");
+        s.picture("6a-pojedynek-wybor");
+        s.choose("atakujący rasa", "Barbarians");
+        s.choose("atakujący jednostka", "Barbarian Cavalry");
+        s.choose("obrońca rasa", "Trolls");
+        s.choose("obrońca jednostka", "Troll Swordsmen");
+        JTable course = s.named(JTable.class, "przebieg");
+        Screen.check("przed walką widać stan początkowy", course.getRowCount() == 1 && course.getValueAt(0, 1).equals(5));
+        s.press("Następna tura");
+        Screen.check("po turze przybywa wiersz, a jazda podchodzi o 2 pola", course.getRowCount() == 2 && course.getValueAt(1, 1).equals(3));
+        s.press("Następna tura", "Następna tura");
+        JCheckBox dice = box("Pokaż kości");
+        String brief = log();
+        dice.doClick();
+        Screen.check("Pokaż kości rozwija opis", log().length() > brief.length() && log().contains("figura 1: atak"));
+        s.picture("6b-pojedynek-trzy-tury");
+        dice.doClick();
+        s.press("Do końca");
+        String result = log();
+        Screen.check("po końcu walki nie ma następnej tury", !s.enabled("Następna tura") && !s.enabled("Do końca"));
+        s.press("Powtórz te same rzuty");
+        Screen.check("powtórka zaczyna od początku", course.getRowCount() == 1 && s.enabled("Następna tura"));
+        s.press("Do końca");
+        Screen.check("powtórka daje tę samą walkę", log().equals(result));
+        s.press("Seria 1000 walk");
+        Screen.check("seria podaje wynik", log().contains("Seria 1000 walk"));
+        s.picture("6c-pojedynek-koniec");
+        box("Haste").doClick();
+        Screen.check("zmiana ustawień zaczyna walkę od nowa", course.getRowCount() == 1);
+        int pairs = 0;
+        for (String side : new String[] {"atakujący", "obrońca"}) {
+            JComboBox<?> group = s.named(JComboBox.class, side + " rasa"), unit = s.named(JComboBox.class, side + " jednostka");
+            for (int r = 0; r < group.getItemCount(); r++) {
+                group.setSelectedIndex(r);
+                for (int u = 0; u < unit.getItemCount(); u++) {
+                    unit.setSelectedIndex(u);
+                    if (s.enabled("Następna tura") && course.getRowCount() == 1) pairs++;
+                }
+            }
+        }
+        Screen.check("każdą jednostkę da się wybrać po obu stronach: " + pairs, pairs == 2 * (144 + 44));
+        s.choose("atakujący rasa", "High Men");
+        s.choose("atakujący jednostka", "Paladins");
+        s.choose("obrońca rasa", "High Men");
+        s.choose("obrońca jednostka", "High Men Magicians");
+        s.press("Do końca");
+        s.picture("6d-pojedynek-paladyni");
+        s.escape();
+        Screen.check("Escape zamyka symulację, a gra się nie zmienia", !s.shows("Następna tura") && g.turn == turn && g.journal.entries().size() == rolls);
+    }
+
+    private String log() {
+        return s.named(JEditorPane.class, "dziennik").getText();
+    }
+
+    private JCheckBox box(String text) {
+        return find(s.shell, text);
+    }
+
+    private static JCheckBox find(Container c, String text) {
+        for (Component x : c.getComponents()) {
+            if (x instanceof JCheckBox b && text.equals(b.getText())) return b;
+            if (x instanceof Container inner) {
+                JCheckBox found = find(inner, text);
+                if (found != null) return found;
+            }
+        }
+        return null;
     }
 
     private void orders() throws Exception {

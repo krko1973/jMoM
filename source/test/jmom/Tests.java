@@ -1,5 +1,12 @@
 package jmom;
 
+import static jmom.Check.CONFIG;
+import static jmom.Check.eq;
+import static jmom.Check.finish;
+import static jmom.Check.rejects;
+import static jmom.Check.test;
+import static jmom.Check.yes;
+
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -14,7 +21,6 @@ import jmom.city.CityEconomy;
 import jmom.city.CityReport;
 import jmom.city.Project;
 import jmom.city.Unit;
-import jmom.config.ConfigException;
 import jmom.config.GameConfig;
 import jmom.config.Magic;
 import jmom.config.Plane;
@@ -29,26 +35,9 @@ import jmom.world.WorldMap.Pos;
 
 /** Testy logiki gry bez zewnętrznych bibliotek. Uruchamia je testy.sh. */
 public final class Tests {
-    private static final Path CONFIG = Path.of("konfiguracja");
     private static final GameConfig C = GameConfig.load(CONFIG);
     /** Zasady 1.31 do porównań z oryginałem: nadwyżka produkcji i mieszkańców przepada. */
     private static final GameConfig C131 = original();
-    private static int failed;
-
-    private interface Body {
-        void run() throws Exception;
-    }
-
-    private static void test(String name, Body body) {
-        try {
-            body.run();
-            System.out.println("OK    " + name);
-        } catch (Throwable t) {
-            failed++;
-            System.out.println("BŁĄD  " + name + ": " + t);
-            if (!(t instanceof AssertionError)) t.printStackTrace(System.out);
-        }
-    }
 
     private static GameConfig original() {
         try {
@@ -211,14 +200,6 @@ public final class Tests {
         eq("budowa jest w porządku", List.of(), g.idleCities());
     }
 
-    private static void eq(String what, Object expected, Object actual) {
-        if (!Objects.equals(expected, actual)) throw new AssertionError(what + ": oczekiwano " + expected + ", jest " + actual);
-    }
-
-    private static void yes(String what, boolean ok) {
-        if (!ok) throw new AssertionError(what);
-    }
-
     public static void main(String[] args) {
         test("Ebony: przykład z artykułu Town", Tests::ebony);
         test("Miasto startowe: podatki, limit handlu, buntownicy", Tests::startingHamlet);
@@ -254,8 +235,7 @@ public final class Tests {
         test("To samo ziarno daje tę samą grę", Tests::repeatable);
         test("200 tur dla każdej rasy bez błędu", Tests::longGames);
         test("Konfiguracja: błąd podaje plik, linię i zakres", Tests::configErrors);
-        System.out.println(failed == 0 ? "Wszystkie testy przeszły." : "Nieudane testy: " + failed);
-        if (failed > 0) System.exit(1);
+        finish("Logika gry");
     }
 
     private static WorldMap grass() {
@@ -1226,32 +1206,10 @@ public final class Tests {
     }
 
     private static void configErrors() throws IOException {
-        for (var e : Map.of(
-                "walka_limit_tur = 12|walka_limit_tur = 0", "zasady.ini, linia ",
-                "walka_limit_tur = 12|walka_limit_tur = dużo", "nie jest liczbą całkowitą",
-                "walka_limit_tur = 12|walka_limt_tur = 12", "brakuje tej wartości",
-                "mana = 33|mana = 35", "musi wynosić 100",
-                "tempo_wzrostu = 50|tempo_wzrostu = 50\nliterowka = 1", "nieznany klucz „literowka”").entrySet()) {
-            Path dir = Files.createTempDirectory("jmom");
-            try (var files = Files.list(CONFIG)) {
-                for (Path f : files.toList()) Files.copy(f, dir.resolve(f.getFileName()));
-            }
-            String[] change = e.getKey().split("\\|");
-            Path rules = dir.resolve("zasady.ini");
-            String before = Files.readString(rules);
-            yes("wpis istnieje: " + change[0], before.contains(change[0]));
-            Files.writeString(rules, before.replace(change[0], change[1]));
-            try {
-                GameConfig.load(dir);
-                throw new AssertionError("przyjęto błędny wpis: " + change[1]);
-            } catch (ConfigException ex) {
-                yes("komunikat: " + ex.getMessage(), ex.getMessage().contains(e.getValue()));
-            } finally {
-                try (var files = Files.list(dir)) {
-                    for (Path f : files.toList()) Files.delete(f);
-                }
-                Files.delete(dir);
-            }
-        }
+        rejects("zasady.ini", "walka_limit_tur = 25", "walka_limit_tur = 0", "zasady.ini, linia ");
+        rejects("zasady.ini", "walka_limit_tur = 25", "walka_limit_tur = dużo", "nie jest liczbą całkowitą");
+        rejects("zasady.ini", "walka_limit_tur = 25", "walka_limt_tur = 25", "brakuje tej wartości");
+        rejects("zasady.ini", "mana = 33", "mana = 35", "musi wynosić 100");
+        rejects("zasady.ini", "tempo_wzrostu = 50", "tempo_wzrostu = 50\nliterowka = 1", "nieznany klucz „literowka”");
     }
 }

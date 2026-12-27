@@ -147,10 +147,10 @@ Test w grze: ta sama bitwa z bohaterem czarującym, daleko od twierdzy, raz ręc
 | Nr | Czego brakuje |
 |---|---|
 | L-1 | Lista czarów: koszty, efekty, rzadkość |
-| L-2 | Statystyki bazowe zwykłych jednostek (strony ras podają tylko modyfikatory) |
+| L-2 | Uzupełnione z Fandomu (2026-12-28): statystyki bazowe zwykłych jednostek, [symulator-walki.md](symulator-walki.md) |
 | L-3 | Utrzymanie jednostek specjalnych: „?” u 9 ras Arcanusa i u Beastmenów; zapis typu „4+F” u pozostałych nie jest objaśniony |
-| L-4 | Zasady walki: kolejność, trafienia, obrona, obrażenia. Częściowo: rzuty k10 w [LP 2](https://lparchive.org/Master-of-Magic/Update%2002/), odporności w [LP 18](https://lparchive.org/Master-of-Magic/Update%2018/) i [LP 23](https://lparchive.org/Master-of-Magic/Update%2023/) |
-| L-5 | Statystyki bohaterów i stworów przywoływanych |
+| L-4 | Zasady walki: kolejność, trafienia, obrona, obrażenia. Pojedynek opisany według Fandomu w [symulator-walki.md](symulator-walki.md) i instrukcji gry; walkę zaczyna obrońca. Wcześniej: rzuty k10 w [LP 2](https://lparchive.org/Master-of-Magic/Update%2002/), odporności w [LP 18](https://lparchive.org/Master-of-Magic/Update%2018/) i [LP 23](https://lparchive.org/Master-of-Magic/Update%2023/) |
+| L-5 | Statystyki bohaterów. Stwory uzupełnione z Fandomu (2026-12-28) |
 | L-6 | Teren: typy, żywność, produkcja, koszt ruchu. Częściowo: generator mapy i złoża w [LP 75](https://lparchive.org/Master-of-Magic/Update%2075/) |
 | L-7 | Wzory wzrostu miast, niepokojów i podatków. Częściowo: stawki podatku i niepokoje (0,5 złota na mieszkańca: 10%; 1: 20%; 2: 45%; maks. stawka 3) w [LP 3](https://lparchive.org/Master-of-Magic/Update%2003/), [LP 10](https://lparchive.org/Master-of-Magic/Update%2010/) i [LP 23](https://lparchive.org/Master-of-Magic/Update%2023/); niepokoje rasowe, handel i produkcja w [LP 6](https://lparchive.org/Master-of-Magic/Update%2006/), [LP 9](https://lparchive.org/Master-of-Magic/Update%2009/) i [LP 10](https://lparchive.org/Master-of-Magic/Update%2010/), wzrost osad w [LP 76](https://lparchive.org/Master-of-Magic/Update%2076/) |
 | L-8 | Węzły, wieże i leża: zawartość i nagrody. Częściowo: liczba i rozmieszczenie w [LP 75](https://lparchive.org/Master-of-Magic/Update%2075/) |

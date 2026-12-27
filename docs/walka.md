@@ -1,15 +1,17 @@
 # Walka i doświadczenie
 
+Zasady trafień, obrony, kolejności i cech jednostek: [symulator-walki.md](symulator-walki.md).
+
 ## Limit tur
 
-**`ACCEPTED` (użytkownik, 2026-12-27):** walka trwa najwyżej **12 tur**, ręczna i automatyczna. To zmiana względem oryginału (50). Wartość jest w pliku zewnętrznym ([konfiguracja.md](konfiguracja.md)), a na ekranie widać licznik, np. „5 z 12”.
+**`ACCEPTED` (użytkownik, 2026-12-28, wcześniej 12):** walka trwa najwyżej **25 tur**, ręczna i automatyczna. To zmiana względem oryginału (50). Wartość jest w pliku zewnętrznym ([konfiguracja.md](konfiguracja.md)), a na ekranie widać licznik, np. „5 z 25”.
 
-Po ostatniej turze jest remis: obie strony się rozchodzą i zachowują obrażenia. W oryginale remis traktowano jak wygraną obrońcy, przynajmniej przy odradzaniu poległych ([Regeneration](https://masterofmagic.fandom.com/wiki/Regeneration)).
+Po ostatniej turze jest remis: obie strony się rozchodzą i zachowują obrażenia. W oryginale atakujący wraca na pole, z którego przyszedł ([instrukcja gry](https://ftp.matrixgames.com/pub/MasterOfMagicClassic/manual.pdf), s. 91), a remis traktowano jak wygraną obrońcy, przynajmniej przy odradzaniu poległych ([Regeneration](https://masterofmagic.fandom.com/wiki/Regeneration)).
 
 Do sprawdzenia w testach:
 
-- wolne jednostki (ruch 1, np. Golem) mogą nie zdążyć dojść i walczyć;
-- zyskują obrońcy, bo wystarczy im przetrwać 12 tur, oraz strzelcy, którym rzadziej skończy się amunicja.
+- czy 25 tur wystarcza wolnym jednostkom (ruch 1, np. Golem) na większym polu bitwy;
+- czy obrońca nie zyskuje za dużo na tym, że wystarczy mu przetrwać.
 
 ## Doświadczenie w oryginale
 
@@ -31,4 +33,4 @@ Bohaterowie mają 9 poziomów, najwyższy (Demi-God) od 1000 punktów.
 ## Do ustalenia
 
 1. **Doświadczenie po remisie.** Użytkownik chce, żeby obie strony coś zdobyły. Oryginał nagradza tylko zwycięzców, więc byłaby to zmiana. Propozycja Claude'a: po remisie każda strona dostaje +2 za każdą zniszczoną jednostkę wroga, a za samo przetrwanie remisu +1.
-2. Dokąd cofa się atakujący po remisie. Propozycja: na pole, z którego atakował.
+2. Dokąd cofa się atakujący po remisie. Propozycja: na pole, z którego atakował, jak w oryginale.

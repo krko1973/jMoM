@@ -1,5 +1,5 @@
 #!/bin/sh
-# Kompiluje grę i uruchamia wszystkie testy naraz: logikę, przejście przez ekrany i małe okna.
+# Kompiluje grę i uruchamia wszystkie testy naraz: logikę, walkę, przejście przez ekrany i małe okna.
 # Obrazy ekranów trafiają do build/zrzuty. Kod wyjścia 1 oznacza, że coś nie działa.
 cd "$(dirname "$0")" || exit 1
 rm -rf build/testy build/zrzuty
@@ -8,11 +8,13 @@ java -m jdk.compiler/com.sun.tools.javac.Main -Xlint:all -encoding UTF-8 -d buil
 java -cp build/testy jmom.Tests > build/testy/logika.txt 2>&1 & a=$!
 java -Djava.awt.headless=true -cp build/testy jmom.ui.Walkthrough build/zrzuty > build/testy/ekrany.txt 2>&1 & b=$!
 java -Djava.awt.headless=true -cp build/testy jmom.ui.SmallWindows build/zrzuty > build/testy/male-okna.txt 2>&1 & c=$!
+java -cp build/testy jmom.combat.CombatTests > build/testy/walka.txt 2>&1 & d=$!
 
 wynik=0
 wait $a || wynik=1
 wait $b || wynik=1
 wait $c || wynik=1
-cat build/testy/logika.txt build/testy/ekrany.txt build/testy/male-okna.txt
+wait $d || wynik=1
+cat build/testy/logika.txt build/testy/walka.txt build/testy/ekrany.txt build/testy/male-okna.txt
 [ $wynik = 0 ] && echo "RAZEM: wszystko działa." || echo "RAZEM: SĄ BŁĘDY, szukaj wyżej słów BŁĄD albo Exception."
 exit $wynik

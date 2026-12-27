@@ -20,7 +20,8 @@ Wzorem jest gra Colonization, w której według użytkownika cechy jednostek mo�
 Propozycja Claude'a, `OPEN`:
 
 - **zasady:** limit tur walki, mnożniki zakupu budowy, pojemność skarbca, stawki podatku i niepokoje;
-- **jednostki:** ruch, atak, obrona, koszt, utrzymanie, zasięg widzenia;
+- **jednostki:** ruch, atak, obrona, koszt, utrzymanie, zasięg widzenia; w plikach `jednostki.ini` i `stwory.ini`, na razie tylko dla symulatora pojedynku i bez zasięgu widzenia;
+- **walka:** szanse, kary, premie z poziomów i siła cech, w pliku `walka.ini`;
 - **budynki:** koszt, utrzymanie, wymagania, premie;
 - **czary:** koszt, utrzymanie, siła;
 - **świat:** wymiary mapy, udział lądu, liczba węzłów;
@@ -30,7 +31,7 @@ Propozycja Claude'a, `OPEN`:
 
 ## Zmiany do testów
 
-Na polecenie użytkownika Claude zmienia wartość w pliku i uruchamia grę do testów, np. limit z 12 na 17.
+Na polecenie użytkownika Claude zmienia wartość w pliku i uruchamia grę do testów, np. limit z 12 na 25.
 
 ## Zachowanie przy wczytywaniu
 

@@ -27,6 +27,18 @@ public final class SmallWindows {
         s.picture("male-5-gra-fhd", Main.fit(new Dimension(1920, 1080)));
         s.picture("male-6-gra", Shell.MIN);
 
+        s.press("Symulacja pojedynku");
+        s.choose("atakujący rasa", "Stwory: Chaos");
+        s.choose("atakujący jednostka", "Chaos Spawn");
+        s.choose("obrońca rasa", "Beastmen");
+        s.choose("obrońca jednostka", "Beastmen Magicians");
+        s.press("Następna tura", "Następna tura", "Seria 1000 walk");
+        s.picture("male-7-pojedynek", Shell.MIN);
+        var box = s.named(DuelPanel.class, "pojedynek");
+        Screen.check("okienko pojedynku mieści się w najmniejszym oknie: " + box.getWidth() + "x" + box.getHeight(),
+                box.getWidth() <= Shell.MIN.width && box.getHeight() <= Shell.MIN.height && box.getHeight() >= box.getPreferredSize().height);
+        s.escape();
+
         s.app.close();
         Screen.check("X w trakcie gry pyta", !s.closed && s.shows("Zostań") && s.shell.overlayOpen());
         s.press("Wyjdź");

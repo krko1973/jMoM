@@ -16,7 +16,7 @@ Wygoda i lepsza informacja, bez zmiany równowagi gry.
 **Informacje na ekranie**
 - Utrzymanie i ruch jednostki jako liczby (305, 352).
 - Widoczne modyfikatory trafienia i obrony, także ujemne (142, 304, 306, 693).
-- Numer tury w walce (109): `ACCEPTED`, w postaci licznika do limitu, np. „5 z 12”. W oryginale użytkownikowi go brakowało.
+- Numer tury w walce (109): `ACCEPTED`, w postaci licznika do limitu, np. „5 z 25”. W oryginale użytkownikowi go brakowało.
 - Amunicja i mana widoczne razem (110).
 - Lista czarów znanych bohaterowi (284).
 - Zawsze widać, do kogo należy węzeł i wieża (508, 692).
@@ -59,7 +59,7 @@ W 1.31 AI wielu rzeczy nie umie. Uwaga: według źródła część tych zmian st
 | N-12 | Zakup budowy zawsze ×2 (opcja, 038) | ×2, ×3 albo ×4 | Nie. Wyższa cena za pośpiech zostaje |
 | N-13 | Myrran kosztuje 2 punkty (opcja, 006) | 3 punkty | Nie |
 | N-14 | Życie i Śmierć w jednym czarodzieju (opcja, 005) | Zakazane | Nie |
-| N-15 | Walka o połowę krótsza (opcja, 033) | 50 tur | Własna wartość: **12 tur**, w walce ręcznej i automatycznej, z widocznym licznikiem ([walka.md](walka.md)) |
+| N-15 | Walka o połowę krótsza (opcja, 033) | 50 tur | Własna wartość: **25 tur**, w walce ręcznej i automatycznej, z widocznym licznikiem ([walka.md](walka.md)) |
 
 ## D. Nie dotyczy nas
 

@@ -3,8 +3,10 @@ package jmom.config;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -65,6 +67,11 @@ public final class GameConfig {
     /** Rasa albo „domyslny” → profil → lista celów. */
     public final Map<String, Map<String, List<String>>> scenarios = new LinkedHashMap<>();
     public final List<String> phaseNames;
+    /** Zwykłe jednostki, a po nich stwory. */
+    public final Map<String, UnitType> units = new LinkedHashMap<>();
+    /** Poziomy doświadczenia od najniższego. */
+    public final List<Level> levels = new ArrayList<>();
+    public final CombatRules combat;
 
     public static GameConfig load(Path dir) {
         return new GameConfig(dir);
@@ -232,6 +239,113 @@ public final class GameConfig {
         army = new ArmyRules(s.integer("doswiadczenie_na_ture", 0, 100), s.integer("walka_limit_tur", 1, 1000),
                 s.integer("objazd_bez_pytania", 0, 1000));
         f.rejectUnknownKeys();
+
+        combat = readCombat(IniFile.read(dir.resolve("walka.ini")));
+        readUnits(IniFile.read(dir.resolve("jednostki.ini")), false);
+        readUnits(IniFile.read(dir.resolve("stwory.ini")), true);
+    }
+
+    private CombatRules readCombat(IniFile f) {
+        var levelTable = f.section("poziomy");
+        for (String name : levelTable.keys()) {
+            Map<String, Integer> v = new LinkedHashMap<>();
+            for (var w : levelTable.weighted(name, 0, 100000)) v.put(w.name(), w.value());
+            if (!v.keySet().equals(Set.of("punkty", "atak", "trafienie", "obrona", "odpornosc", "zycie"))) {
+                throw levelTable.error(name, "potrzebne są: punkty, atak, trafienie, obrona, odpornosc, zycie");
+            }
+            if (v.get("trafienie") % 10 != 0) throw levelTable.error(name, "trafienie musi być wielokrotnością 10");
+            levels.add(new Level(name, v.get("punkty"), v.get("atak"), v.get("trafienie"), v.get("obrona"), v.get("odpornosc"), v.get("zycie")));
+        }
+        if (levels.stream().noneMatch(l -> l.name().equals(UnitType.REGULAR))) throw levelTable.error(UnitType.REGULAR, "brakuje tego poziomu");
+        var dice = f.section("kosci");
+        var range = f.section("odleglosc");
+        var a = f.section("cechy");
+        var duel = f.section("pojedynek");
+        String first = duel.text("zaczyna");
+        if (!first.equals("atakujacy") && !first.equals("obronca")) throw duel.error("zaczyna", "dozwolone wartości to „atakujacy” i „obronca”");
+        CombatRules rules = new CombatRules(tens(dice, "szansa_trafienia"), tens(dice, "szansa_bloku"), tens(dice, "najmniejsza_szansa"),
+                tens(range, "kara"), range.integer("co_ile_pol", 1, 100), tens(range, "long_range_kara_max"),
+                a.integer("large_shield", 0, 100), a.integer("odpornosc_obrona", 0, 1000), a.integer("weapon_immunity_obrona", 0, 1000),
+                a.integer("immolation", 0, 100), a.integer("fireball_spell", 0, 100), a.integer("doom_bolt_spell", 0, 1000),
+                a.integer("healing_spell", 0, 1000), duel.integer("odstep", 1, 20), first.equals("atakujacy"), duel.yesNo("obronca_atakuje_wrecz"), army.battleTurnLimit);
+        f.rejectUnknownKeys();
+        return rules;
+    }
+
+    private static int tens(IniFile.Section s, String key) {
+        int v = s.integer(key, 0, 100);
+        if (v % 10 != 0) throw s.error(key, "wartość musi być wielokrotnością 10");
+        return v;
+    }
+
+    private void readUnits(IniFile f, boolean fantastic) {
+        for (var s : f.sections()) {
+            Set<String> owners = new LinkedHashSet<>(s.list("rasy"));
+            for (String r : owners) if (!races.containsKey(r)) throw s.error("rasy", "nieznana rasa „" + r + "”");
+            if (!fantastic && owners.isEmpty()) throw s.error("rasy", "brakuje tej wartości");
+            Set<UnitType.Movement> movement = EnumSet.noneOf(UnitType.Movement.class);
+            s.text("porusza");
+            for (String m : s.list("porusza")) {
+                UnitType.Movement found = null;
+                for (var x : UnitType.Movement.values()) if (x.label.equals(m)) found = x;
+                if (found == null) throw s.error("porusza", "dozwolone wartości to ziemia, woda i powietrze, a jest „" + m + "”");
+                movement.add(found);
+            }
+            UnitType.Shot shot = null;
+            int ranged = 0;
+            var shots = s.weighted("dystans", 1, 100);
+            if (shots.size() > 1) throw s.error("dystans", "dozwolony jest jeden rodzaj strzału");
+            if (!shots.isEmpty()) {
+                for (var x : UnitType.Shot.values()) if (x.label.equals(shots.get(0).name())) shot = x;
+                if (shot == null) throw s.error("dystans", "dozwolone wartości to łuk, proca, głaz i magia");
+                ranged = shots.get(0).value();
+            }
+            int hit = s.integer("trafienie", 0, 100, 0);
+            if (hit % 10 != 0) throw s.error("trafienie", "wartość musi być wielokrotnością 10");
+            boolean regular = s.has("od_poziomu");
+            if (regular && !s.text("od_poziomu").equals(UnitType.REGULAR)) throw s.error("od_poziomu", "jedyna dozwolona wartość to Regular");
+            UnitType u = new UnitType(s.name(), owners, fantastic ? realm(s, "magia") : null, knownBuildings(s, "wymaga", s.list("wymaga")),
+                    fantastic ? 0 : s.integer("koszt", 1, 100000), fantastic ? 0 : s.integer("utrzymanie", 0, 1000), regular,
+                    s.integer("figury", 1, 20), s.integer("ruch", 1, 20), movement, s.integer("atak", 0, 200), shot,
+                    s.has("magia_strzalu") ? realm(s, "magia_strzalu") : null, ranged, shot == null ? 0 : s.integer("amunicja", 1, 1000),
+                    s.integer("obrona", 0, 200), s.integer("odpornosc", 0, 100), s.integer("zycie", 1, 1000), hit, abilities(s));
+            if (units.put(u.name(), u) != null) throw new ConfigException("jednostka [" + u.name() + "] jest w obu plikach: jednostki.ini i stwory.ini");
+        }
+        f.rejectUnknownKeys();
+    }
+
+    private static Map<Ability, Integer> abilities(IniFile.Section s) {
+        Map<Ability, Integer> out = new EnumMap<>(Ability.class);
+        for (String text : s.list("cechy")) {
+            int colon = text.indexOf(':');
+            Ability a = Ability.byLabel(colon < 0 ? text : text.substring(0, colon).strip());
+            if (a == null) throw s.error("cechy", "nieznana cecha „" + text + "”");
+            int value = 1;
+            if (a.valued != colon >= 0) throw s.error("cechy", "„" + text + "”: " + (a.valued ? "brakuje liczby po dwukropku" : "ta cecha nie ma liczby"));
+            if (a.valued) {
+                try {
+                    value = Integer.parseInt(text.substring(colon + 1).strip());
+                } catch (NumberFormatException e) {
+                    throw s.error("cechy", "w „" + text + "” po dwukropku musi być liczba całkowita");
+                }
+                if (value < 0 || value > 100) throw s.error("cechy", "„" + text + "” jest poza zakresem od 0 do 100");
+            }
+            if (out.put(a, value) != null) throw s.error("cechy", "cecha „" + a.label + "” występuje drugi raz");
+        }
+        return out;
+    }
+
+    /** Nazwa magii. Arcane nie ma ksiąg, więc nie ma jej w Magic. */
+    private static String realm(IniFile.Section s, String key) {
+        String text = s.text(key);
+        if (text.equals("Arcane")) return text;
+        for (Magic m : Magic.values()) if (m.label.equals(text)) return text;
+        throw s.error(key, "nieznana magia „" + text + "”");
+    }
+
+    /** Jednostki, które rasa może mieć. Wspólne, np. okręty, są na końcu. */
+    public List<UnitType> unitsOf(String race) {
+        return units.values().stream().filter(u -> u.races().contains(race)).toList();
     }
 
     private WorldRules readWorld(IniFile f) {

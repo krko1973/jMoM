@@ -11,6 +11,7 @@ import java.io.IOException;
 import java.util.Set;
 import javax.imageio.ImageIO;
 import javax.swing.JButton;
+import javax.swing.JComboBox;
 import jmom.city.Unit;
 import jmom.game.Game;
 import jmom.world.WorldMap.Pos;
@@ -59,6 +60,31 @@ final class Screen {
             }
         }
         return null;
+    }
+
+    /** Składnik o podanej nazwie; wyjątek, gdy go nie ma. */
+    <T extends Component> T named(Class<T> type, String name) {
+        T found = named(shell, type, name);
+        if (found == null) throw new IllegalStateException("Brak składnika " + name);
+        return found;
+    }
+
+    private static <T extends Component> T named(Container c, Class<T> type, String name) {
+        for (Component x : c.getComponents()) {
+            if (type.isInstance(x) && name.equals(x.getName())) return type.cast(x);
+            if (x instanceof Container inner) {
+                T found = named(inner, type, name);
+                if (found != null) return found;
+            }
+        }
+        return null;
+    }
+
+    /** Wybiera pozycję z listy rozwijanej o podanej nazwie. */
+    void choose(String list, String item) {
+        JComboBox<?> box = named(JComboBox.class, list);
+        box.setSelectedItem(item);
+        if (!item.equals(box.getSelectedItem())) throw new IllegalStateException("Na liście " + list + " nie ma pozycji " + item);
     }
 
     boolean shows(String text) {

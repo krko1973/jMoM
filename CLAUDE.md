@@ -48,7 +48,8 @@ Gra w Javie z dopracowanym, profesjonalnie wyglądającym frontendem, odwzorowuj
 | Miasto bez scenariusza i bez zaplanowanej budowy ustawia Housing, jak oryginał; po scenariuszu nadal Trade Goods | ACCEPTED (2026-12-28) |
 | Karta techniczna: przebieg tury i wszystkie rzuty kostką, od pierwszej wersji (`docs/interfejs.md`) | ACCEPTED (2026-12-27) |
 | Drugie, niezależne okno taktyczno-operacyjne obok mapy (`docs/interfejs.md`) | ACCEPTED (2026-12-27), szczegóły OPEN |
-| Limit tur walki: 12 zamiast 50, w walce ręcznej i automatycznej, w pliku zewnętrznym | ACCEPTED (2026-12-27) |
+| Limit tur walki: 25 zamiast 50 (wcześniej 12), w walce ręcznej i automatycznej, w pliku zewnętrznym | ACCEPTED (2026-12-28) |
+| W walce obie strony atakują w swoim ruchu, a zaatakowany kontratakuje; na kontratak nikt nie odpowiada (`docs/symulator-walki.md`) | ACCEPTED (2026-12-28) |
 | Hierarchia źródeł: Fandom najbardziej wiarygodny; StrategyWiki i LP Archive służą do porównań i wykrywania różnic | ACCEPTED (2026-12-27) |
 | Wartości, które mogą się zmieniać, w zewnętrznych plikach konfiguracyjnych edytowalnych przed startem gry; ograniczenia logiki w konfiguracji wewnętrznej (`docs/konfiguracja.md`) | ACCEPTED (2026-12-27), podział wartości w trakcie kodowania |
 | Dźwięki i teksty: własne, na wolnej licencji czy z oryginału | OPEN |

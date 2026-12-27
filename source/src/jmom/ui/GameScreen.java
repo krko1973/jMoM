@@ -78,7 +78,6 @@ final class GameScreen extends JPanel {
 
     private JPanel topMenu(Runnable gameMenu) {
         JPanel bar = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
-        bar.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Theme.LINE), Theme.pad(8, 8)));
         bar.add(Theme.button("Game", gameMenu));
         for (String name : List.of("Spells", "Armies", "Cities", "Magic")) bar.add(inactive(name));
         JPopupMenu advisors = new JPopupMenu();
@@ -91,7 +90,13 @@ final class GameScreen extends JPanel {
         info[0] = Theme.button("Info", () -> advisors.show(info[0], 0, info[0].getHeight() + 4));
         bar.add(info[0]);
         bar.add(inactive("Plane"));
-        return bar;
+        JPanel right = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+        right.add(Theme.button("Symulacja pojedynku", () -> shell.openOverlay(new DuelPanel(game.config, shell::closeOverlay))));
+        JPanel top = new JPanel(new BorderLayout());
+        top.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Theme.LINE), Theme.pad(8, 8)));
+        top.add(bar, BorderLayout.CENTER);
+        top.add(right, BorderLayout.EAST);
+        return top;
     }
 
     private static JButton inactive(String name) {
