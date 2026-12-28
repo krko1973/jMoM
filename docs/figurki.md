@@ -23,7 +23,25 @@ Na każdym arkuszu: duży rysunek, oddział w walce i figurka na mapie.
 - [Orcs](figurki/orcs.png)
 - [Trolls](figurki/trolls.png)
 - [Okręty i katapulta](figurki/okrety-i-katapulta.png)
-- [Wszystkie razem](figurki/wszystkie.png)
+- [Wszystkie zwykłe jednostki razem](figurki/wszystkie.png)
+
+Stwory:
+
+- [Arcane](figurki/stwory-arcane.png)
+- [Chaos](figurki/stwory-chaos.png)
+- [Death](figurki/stwory-death.png)
+- [Life](figurki/stwory-life.png)
+- [Nature](figurki/stwory-nature.png)
+- [Sorcery](figurki/stwory-sorcery.png)
+- [Wszystkie stwory razem](figurki/wszystkie-stwory.png)
+
+Bohaterowie:
+
+- [Zwykli](figurki/bohaterowie-zwykli.png) (24, wymagana chwała 0–20)
+- [Najsilniejsi](figurki/bohaterowie-najsilniejsi.png) (11: Mystic X, bohaterowie od 40 chwały i Torin)
+- [Wszyscy razem](figurki/wszyscy-bohaterowie.png)
+
+[Niewidzialni](figurki/niewidzialni.png): ta sama jednostka bez niewidzialności i z nią.
 
 Po zmianie rysunków arkusze odświeża `source/figurki.sh`.
 
@@ -38,8 +56,33 @@ Jednostki latające wiszą nad swoim cieniem: Draconians, Manticores, Nightmares
 
 Kolor gracza jest na ubraniach, tarczach, kropierzach i żaglach.
 
+Każdy bohater jedzie konno i wiezie sztandar w kolorze gracza; Fang leci na Doom Drake'u.
+
+Hydra ma dziewięć figur, ale jedno ciało: figury to jej głowy. Zabita głowa znika i zostaje kikut szyi.
+
+## Uwagi użytkownika do stworów (2026-12-28), naniesione
+
+- Magic Spirit: prosty, przezroczysty duszek, bez zbroi.
+- Night Stalker: prawie przezroczysty obrys z obiema rękami, bo ma Invisibility.
+- Earth Elemental: wysoki słup ciemnej ziemi, bez kamieni.
+- Air Elemental: samo tornado, bez twarzy, prawie przezroczyste, bo ma Invisibility. Bez błyskawic, bo walczy tylko wręcz.
+- Guardian Spirit: bez aureoli.
+- Storm Giant: przezroczysty miecz z błyskawicy. Opis z wiki mówi o wielkiej szabli, więc to świadoma zmiana.
+
+Po tych poprawkach figurki stworów, bohaterów i postać niewidzialna są przyjęte.
+
+Każda jednostka ma drugą postać: półprzezroczysty obrys, gdy jest niewidzialna, z natury (Nightblades, Shin Bo) albo od czaru.
+
+Na później: wróg w ogóle nie widzi oddziału z Invisibility na mapie, więc strzeżone miejsce może wyglądać na puste, a walka zaczyna się po wejściu na pole. W walce widać go dopiero na sąsiednim polu ([Invisibility](https://masterofmagic.fandom.com/wiki/Invisibility), wersja nieokreślona). Obrys jest dla właściciela i dla tych, którzy go wykryli.
+
+Do zrobienia razem z czarami (Fandom, wersja nieokreślona):
+
+- Zaczarowany oddział świeci poświatą w kolorze magii: Sorcery niebieska, Life biała, Nature zielona, Chaos czerwona, Death fioletowa. Widać poświatę najsilniejszego czaru (np. [Flight](https://masterofmagic.fandom.com/wiki/Flight)).
+- [Blur](https://masterofmagic.fandom.com/wiki/Blur) działa na całą armię do końca bitwy: każdy punkt obrażeń od ciosu wroga ma 10% szans przepaść. Użytkownik pamięta drżące jednostki z jasnoniebieską obwódką; opis czaru o wyglądzie nie mówi, do sprawdzenia na zrzucie. Oryginał ma w Blur dwa błędy, poprawione w łatce 1.50.
+
 ## Różnice względem opisów
 
+- Sprites mają strój z liści, a Nagas łuskowy gorset.
 - Minotaurs: opis mówi, że walczą pięściami, a dane dają im Large Shield. Mają tarczę i gołą pięść.
 - Settlers jadą wozem z koniem u każdej rasy; Draconian Settlers latają, więc ich wóz dostał skrzydło.
 - Slingers mają tuniki w kolorze gracza zamiast różowych i czerwonych.
@@ -60,6 +103,7 @@ Dłonie z trzema palcami zostają, tak samo Beastmen podobni do krów i Gnolls p
 
 ## Jeszcze nie ma
 
-- Stworów (44). W symulatorze pojedynku pozostają kółkami.
+- Portretów bohaterów, pokazywanych razem z figurką, gdy bohater zgłasza się do służby.
+- Bohaterów w grze. Są tylko ich rysunki; dane, umiejętności i przychodzenie do gracza to następny krok.
 - Animacji. Figurki składają się z osobnych części (ręce, nogi, broń, skrzydła), więc da się je później poruszyć.
 - Pola walki w rzucie ukośnym; użytkownik przygotuje zrzuty z oryginału.

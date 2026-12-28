@@ -19,7 +19,18 @@ enum Race {
     ORC("Orc", 0xB4573F, 0x2C2230, 0x4A4038, 1.16, 0.94, 1.1, false, 0x4A3C36),
     TROLL("Troll", 0x7F9F5E, 0x3B2A3C, 0x6B5A44, 1.38, 1.16, 1.3, true, 0x4A3C36),
     CENTAUR("", 0xD9A070, 0x5A3420, 0x7A4E30, 1.05, 1, 1, true, 0x7A4E30),
-    MINOTAUR("", 0xA8663E, 0x4A2E1E, 0x4A2E1E, 1.5, 1.22, 1.35, true, 0x7A4E30);
+    MINOTAUR("", 0xA8663E, 0x4A2E1E, 0x4A2E1E, 1.5, 1.22, 1.35, true, 0x7A4E30),
+    // Stwory
+    SKELETON("", 0xE6DDC4, 0xE6DDC4, 0xE6DDC4, 0.86, 1.02, 1.05, true, 0x2B2830),
+    ZOMBIE("", 0x8FA07A, 0x4A4438, 0x5E5648, 1.02, 1, 1.08, true, 0),
+    GHOUL("", 0x6FA04E, 0x3E5A30, 0x5A4A38, 0.96, 0.92, 1.2, true, 0),
+    WEREWOLF("", 0x7A6A5E, 0x4A3E38, 0x7A6A5E, 1.2, 1.08, 1.2, true, 0),
+    DEMON("", 0xC0506E, 0x5A2238, 0xC0506E, 1.2, 1.1, 1.15, true, 0),
+    GARGOYLE("", 0x8E959C, 0x6A7078, 0x8E959C, 1.16, 1, 1.15, true, 0),
+    ANGEL("", 0xF4D6B8, 0xF2D272, 0xE9E4D8, 1, 1.08, 1, false, 0),
+    GIANT("", 0xD9A47C, 0x5A3A24, 0x8A5A38, 1.42, 1.2, 1.05, false, 0),
+    GENIE("", 0x4F8FD0, 0x1E2A44, 0x4F8FD0, 1.4, 1.12, 1.15, true, 0),
+    SPRITE("", 0xF2CFAE, 0x3E7AE0, 0xF2CFAE, 0.74, 0.8, 1.3, false, 0);
 
     final String prefix;
     final Color skin, hair, trousers, horse;
@@ -41,7 +52,7 @@ enum Race {
     /** Pysk zwierzęcia zamiast ludzkiej twarzy: hełm nie zakrywa wtedy całej głowy. */
     boolean beastHead() {
         return switch (this) {
-            case BEASTMAN, MINOTAUR, DRACONIAN, GNOLL, KLACKON, LIZARDMAN -> true;
+            case BEASTMAN, MINOTAUR, DRACONIAN, GNOLL, KLACKON, LIZARDMAN, WEREWOLF, DEMON, GARGOYLE -> true;
             default -> false;
         };
     }

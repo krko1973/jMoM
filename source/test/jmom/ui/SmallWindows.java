@@ -6,8 +6,12 @@ import java.awt.Dimension;
 public final class SmallWindows {
     private SmallWindows() {}
 
-    public static void main(String[] args) throws Exception {
-        Screen s = new Screen(args[0]);
+    public static void main(String[] args) {
+        Screen.run(() -> test(args[0]));
+    }
+
+    private static void test(String folder) throws Exception {
+        Screen s = new Screen(folder);
         for (int[] d : new int[][] {{1920, 1080}, {2560, 1440}, {3840, 2160}, {1366, 768}}) {
             Dimension fit = Main.fit(new Dimension(d[0], d[1]));
             Screen.check("okno " + fit.width + "x" + fit.height + " mieści się na ekranie " + d[0] + "x" + d[1],
@@ -43,7 +47,7 @@ public final class SmallWindows {
         Screen.check("X w trakcie gry pyta", !s.closed && s.shows("Zostań") && s.shell.overlayOpen());
         s.press("Wyjdź");
         Screen.check("Wyjdź zamyka", s.closed);
-        Screen fresh = new Screen(args[0]);
+        Screen fresh = new Screen(folder);
         fresh.app.close();
         Screen.check("X na starcie zamyka od razu", fresh.closed);
         Screen.finish("Małe okna");

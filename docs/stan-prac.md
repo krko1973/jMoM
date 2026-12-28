@@ -23,7 +23,7 @@ Następne kroki: decyzje z sekcji „Do decyzji użytkownika”, porównanie ze 
 
 ## Figurki
 
-Gotowe dla wszystkich 118 zwykłych jednostek: na mapie i w symulatorze pojedynku ([figurki.md](figurki.md)). Zostały stwory, animacje i pole walki w rzucie ukośnym, na podstawie zrzutów użytkownika.
+Gotowe dla 118 zwykłych jednostek i 44 stworów (mapa i symulator pojedynku) oraz dla 35 bohaterów (na razie same rysunki, [figurki.md](figurki.md)). Następny krok: bohaterowie w grze, z losowanymi umiejętnościami. Zostały też animacje i pole walki w rzucie ukośnym, na podstawie zrzutów użytkownika.
 
 ## Do ustalenia ze zrzutów
 

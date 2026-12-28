@@ -30,8 +30,12 @@ public final class Walkthrough {
         this.s = s;
     }
 
-    public static void main(String[] args) throws Exception {
-        Walkthrough w = new Walkthrough(new Screen(args[0]));
+    public static void main(String[] args) {
+        Screen.run(() -> test(args[0]));
+    }
+
+    private static void test(String folder) throws Exception {
+        Walkthrough w = new Walkthrough(new Screen(folder));
         w.newGameMyrror();
         w.newGameArcanus();
         w.menu();

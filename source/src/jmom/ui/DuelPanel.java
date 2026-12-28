@@ -341,7 +341,7 @@ final class DuelPanel extends JPanel {
 
     // --- pole walki ---
 
-    /** Pasek pól między jednostkami, z oddziałami naprzeciw siebie. Stwory nie mają jeszcze figurek, więc zostają kółkami. */
+    /** Pasek pól między jednostkami, z oddziałami naprzeciw siebie. */
     private final class Field extends JPanel {
         private static final long serialVersionUID = 1L;
 
@@ -366,18 +366,7 @@ final class DuelPanel extends JPanel {
         }
 
         private void figures(java.awt.Graphics2D g, Fighter f, Color color, int x, int w, int h) {
-            if (jmom.ui.figure.Figures.has(f.type)) {
-                jmom.ui.figure.Figures.paintUnit(g, f.type, color, f.figures(), new java.awt.Rectangle(x, 1, w - 2, h), f == duel.defender);
-                return;
-            }
-            int columns = 3, rows = (f.type.figures() + columns - 1) / columns, size = Math.min(16, (h - 8) / rows - 3);
-            int left = x + (w - 2 - columns * (size + 4)) / 2 + 2, top = 1 + (h - rows * (size + 3)) / 2;
-            for (int i = 0; i < f.type.figures(); i++) {
-                int px = left + i % columns * (size + 4), py = top + i / columns * (size + 3);
-                g.setColor(color);
-                if (i < f.figures()) g.fillOval(px, py, size, size);
-                else g.drawOval(px, py, size - 1, size - 1);
-            }
+            jmom.ui.figure.Figures.paintUnit(g, f.type, color, f.figures(), new java.awt.Rectangle(x, 1, w - 2, h), f == duel.defender);
         }
     }
 }

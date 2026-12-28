@@ -33,6 +33,22 @@ final class Screen {
         shell = app.shell;
     }
 
+    interface Test {
+        void run() throws Exception;
+    }
+
+    /** Wykonuje cały test w wątku Swinga, tak jak działa gra. Z innego wątku układanie ekranu czasem się z nim zderzało. */
+    static void run(Test test) {
+        javax.swing.SwingUtilities.invokeLater(() -> {
+            try {
+                test.run();
+            } catch (Throwable e) {
+                e.printStackTrace();
+                System.exit(1);
+            }
+        });
+    }
+
     static void check(String what, boolean ok) {
         if (!ok) failed++;
         System.out.println((ok ? "OK    " : "BŁĄD  ") + what);

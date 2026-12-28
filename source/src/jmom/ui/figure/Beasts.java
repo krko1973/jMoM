@@ -11,13 +11,15 @@ final class Beasts {
 
     private final Brush b;
     private final Gear gear;
+    /** Dzikie zwierzę: bez siodła i okrycia w kolorze gracza. */
+    boolean wild;
 
     Beasts(Brush b) {
         this.b = b;
         this.gear = new Gear(b);
     }
 
-    private void leg(double hx, double hy, double kx, double ky, double fx, double fy, Color c, Color hoof) {
+    void leg(double hx, double hy, double kx, double ky, double fx, double fy, Color c, Color hoof) {
         b.part(limb(hx, hy, 7.5, kx, ky, 3.7), c);
         b.part(limb(kx, ky, 3.7, fx, fy, 2.7), c);
         if (hoof != null) b.part(poly(fx - 3.5, fy - 1, fx + 4, fy - 1, fx + 6, fy + 4, fx - 4, fy + 4), hoof);
@@ -41,8 +43,10 @@ final class Beasts {
             b.dot(63, -72, 1.1, INK);
             if (burning) b.part(blob(44, -94, 36, -104, 34, -94, 24, -96, 26, -84, 14, -82, 20, -72, 10, -62, 24, -62, 33, -74, 41, -86), mane);
             else b.part(blob(42, -94, 34, -88, 24, -74, 16, -60, 24, -62, 33, -74, 41, -86), mane);
-            b.line(GOLD, 1.5, 50, -90, 55, -72);
-            b.line(LEATHER, 1.5, 57, -73, 30, -62, 12, -66);
+            if (!wild) {
+                b.line(GOLD, 1.5, 50, -90, 55, -72);
+                b.line(LEATHER, 1.5, 57, -73, 30, -62, 12, -66);
+            }
         }
         leg(-29, -38, -34, -20, -31, -3, c, INK);
         leg(22, -36, 24, -18, 20, -3, c, INK);
@@ -50,7 +54,7 @@ final class Beasts {
             b.part(blob(-37, -50, -30, -60, -8, -58, 4, -57, 8, -38, -2, -25, -16, -28, -30, -24, -39, -34), cover);
             b.line(GOLD, 1.6, -37, -35, -29, -27, -16, -31, -3, -28, 5, -38);
             b.part(blob(16, -58, 28, -62, 36, -50, 35, -32, 24, -27, 15, -36), cover);
-        } else if (head) {
+        } else if (head && !wild) {
             b.part(blob(-14, -59, 12, -59, 13, -42, 0, -38, -14, -42), b.banner);
             b.line(GOLD, 1.5, -13, -43, 0, -39.5, 12, -43);
         }
@@ -79,10 +83,10 @@ final class Beasts {
         b.dot(50, -64, 1.8, new Color(0xFFD34D));
         leg(-28, -34, -34, -18, -30, -2, c, null);
         leg(20, -34, 22, -18, 20, -2, c, null);
-        b.part(blob(-14, -49, 12, -50, 13, -34, 0, -30, -14, -34), b.banner);
+        if (!wild) b.part(blob(-14, -49, 12, -50, 13, -34, 0, -30, -14, -34), b.banner);
     }
 
-    private void lionBody(Color c) {
+    void lionBody(Color c) {
         leg(-20, -34, -12, -18, -18, -2, dark(c, 0.35), null);
         leg(22, -34, 34, -20, 32, -2, dark(c, 0.35), null);
         b.part(blob(-38, -42, -30, -54, -8, -50, 12, -54, 30, -58, 38, -44, 30, -28, 10, -28, -10, -32, -28, -28), c);
@@ -146,7 +150,7 @@ final class Beasts {
         leg(-24, -42, -28, -22, -22, -4, c, null);
         if (!wyvern) leg(18, -42, 20, -26, 16, -8, c, null);
         b.at(-14, -58, 1, 1.1, () -> gear.batWing(c));
-        b.part(blob(-10, -62, 14, -63, 14, -46, 2, -42, -10, -46), b.banner);
+        if (!wild) b.part(blob(-10, -62, 14, -63, 14, -46, 2, -42, -10, -46), b.banner);
     }
 
     void mammoth() {
@@ -318,7 +322,7 @@ final class Beasts {
         b.part(blob(x, y, x - 10, y + 1, x - 22, y - 2, x - 16, y + 4, x - 22, y + 9, x - 10, y + 8, x, y + 8), b.banner);
     }
 
-    private void waves(double from, double to) {
+    void waves(double from, double to) {
         for (double x = from; x < to; x += 22) {
             b.g.setColor(new Color(0x4F8FC4));
             b.g.fill(blob(x, -3, x + 8, -9, x + 20, -5, x + 28, 0, x + 14, 4, x, 3));

@@ -55,6 +55,53 @@ final class Gear {
         b.part(blob(1, -20, 8, -25, 12, -17, 9, -9, 1, -12), STEEL);
     }
 
+    void battleAxe() {
+        b.part(limb(0, 14, 1.8, 0, -34, 1.8), WOOD);
+        b.part(blob(1, -36, 12, -44, 19, -32, 17, -16, 11, -12, 1, -22), STEEL);
+        b.part(blob(-1, -35, -9, -39, -12, -30, -9, -20, -1, -23), STEEL);
+    }
+
+    void scythe() {
+        b.part(limb(0, 46, 1.7, 0, -58, 1.7), new Color(0x4A3A34));
+        b.part(blob(-3, -60, 14, -64, 32, -56, 44, -38, 28, -50, 12, -54, -3, -52), STEEL);
+    }
+
+    void trident() {
+        b.part(limb(0, 46, 1.6, 0, -48, 1.6), GOLD);
+        b.rod(GOLD, 2.4, -8, -64, -8, -52, 0, -48, 8, -52, 8, -64);
+        for (int i = -1; i < 2; i++) b.part(poly(i * 8 - 2.8, -62, i * 8, -72 - (i == 0 ? 6 : 0), i * 8 + 2.8, -62), GOLD);
+        b.rod(GOLD, 2, 0, -48, 0, -64);
+    }
+
+    /** Przezroczysty miecz z błyskawicy. */
+    void stormBlade() {
+        Color c = new Color(0x9CE0FF);
+        b.glow(0, -34, 26, c);
+        Color before = b.ghost;
+        b.ghost = c;
+        b.part(poly(-4.4, -5, 4.4, -5, 4.6, -54, 0, -66, -4.6, -54), c);
+        b.part(limb(-9, -4, 2, 9, -4, 2), c);
+        b.part(limb(0, -2, 1.8, 0, 8, 1.8), c);
+        b.ghost = before;
+        b.line(Color.WHITE, 1.3, 0, -8, 2, -18, -2, -25, 2, -35, -2, -43, 1, -52, 0, -62);
+    }
+
+    void lute() {
+        b.part(limb(0, -8, 2.2, 0, -36, 1.8), LEATHER);
+        b.part(limb(-2, -36, 2, 5, -42, 1.8), LEATHER);
+        b.part(blob(0, -12, 9, -4, 12, 8, 0, 17, -12, 8, -9, -4), new Color(0xC98A42));
+        b.part(oval(0, 3, 3.6, 3.6), INK);
+        for (int i = -1; i < 2; i++) b.line(BONE, 0.7, i * 1.3, 12, i * 0.9, -34);
+    }
+
+    /** Sztandar bohatera w kolorze gracza, drzewce od (0, 0) w górę. */
+    void standard() {
+        b.part(limb(0, 0, 1.5, 0, -84, 1.4), WOOD);
+        b.part(oval(0, -87, 3, 3), GOLD);
+        b.part(blob(-1, -83, -14, -80, -28, -84, -40, -80, -32, -70, -40, -60, -28, -62, -14, -58, -1, -61), b.banner);
+        b.part(poly(-16, -76, -11, -70, -16, -64, -21, -70), GOLD);
+    }
+
     void hammer() {
         b.part(limb(0, 16, 1.9, 0, -40, 1.9), WOOD);
         b.part(blob(-14, -52, 0, -50, 14, -53, 15, -37, 0, -39, -14, -36), IRON);

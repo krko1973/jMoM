@@ -19,6 +19,8 @@ final class Brush {
 
     final Graphics2D g;
     final Color banner;
+    /** Kolor widma: części są wtedy przezroczyste, ze świecącym konturem. */
+    Color ghost;
 
     Brush(Graphics2D g, Color banner) {
         this.g = g;
@@ -39,6 +41,17 @@ final class Brush {
     }
 
     void part(Shape s, Color c) {
+        if (ghost != null) {
+            g.setColor(new Color(ghost.getRed(), ghost.getGreen(), ghost.getBlue(), 62));
+            g.fill(s);
+            g.setColor(new Color(ghost.getRed(), ghost.getGreen(), ghost.getBlue(), 70));
+            g.setStroke(new BasicStroke(4, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+            g.draw(s);
+            g.setColor(light(ghost, 0.55));
+            g.setStroke(new BasicStroke(1.2f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+            g.draw(s);
+            return;
+        }
         Rectangle2D b = s.getBounds2D();
         g.setPaint(new LinearGradientPaint((float) b.getX(), (float) b.getY(), (float) b.getMaxX() + 0.1f, (float) b.getMaxY() + 0.1f,
                 new float[] {0, 0.45f, 1}, new Color[] {light(c, 0.38), c, dark(c, 0.48)}));
@@ -61,8 +74,8 @@ final class Brush {
         Path2D q = new Path2D.Double();
         q.moveTo(p[0], p[1]);
         for (int i = 2; i < p.length; i += 2) q.lineTo(p[i], p[i + 1]);
-        g.setColor(c);
-        g.setStroke(new BasicStroke((float) width, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        g.setColor(ghost == null ? c : light(ghost, 0.55));
+        g.setStroke(new BasicStroke((float) (ghost == null ? width : Math.min(width, 1.4)), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
         g.draw(q);
     }
 

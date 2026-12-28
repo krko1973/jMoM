@@ -11,6 +11,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Consumer;
+import jmom.config.Ability;
 import jmom.config.UnitType;
 import jmom.ui.figure.Beasts.Wings;
 import jmom.ui.figure.Person.Dress;
@@ -18,11 +19,11 @@ import jmom.ui.figure.Person.Hat;
 import jmom.ui.figure.Person.Weapon;
 
 /**
- * Figurki zwykłych jednostek, rysowane w całości przez jMoM. Dwie postaci: na mapę (jedna figurka na podstawce
- * w kolorze gracza) i do walki (cały oddział). Stwory nie mają jeszcze figurek.
+ * Figurki jednostek, stworów i bohaterów, rysowane w całości przez jMoM. Dwie postaci: na mapę (jedna figurka na podstawce
+ * w kolorze gracza) i do walki (cały oddział).
  */
 public final class Figures {
-    private static final int CANVAS = 520, FEET = 400;
+    private static final int CANVAS = 560, FEET = 440;
     private static final Map<String, Rectangle2D> BOUNDS = new HashMap<>();
     private static final Map<String, BufferedImage> SPRITES = new LinkedHashMap<>(64, 0.75f, true) {
         private static final long serialVersionUID = 1L;
@@ -35,23 +36,84 @@ public final class Figures {
 
     private Figures() {}
 
+    /** Niewidzialne stwory, których rysunek sam jest już obrysem. */
+    private static final java.util.Set<String> OUTLINES = java.util.Set.of("Night Stalker", "Air Elemental");
+
+    /** Kogo rysujemy: nazwa, liczba figur w oddziale, sposób poruszania; faint: niewidzialny, więc widać tylko półprzezroczysty obrys. */
+    public record Model(String name, int figures, boolean flies, boolean swims, boolean faint) {
+        /** Ta sama jednostka z czarem niewidzialności albo bez niego. */
+        public Model faint(boolean value) {
+            return new Model(name, figures, flies, swims, value && !OUTLINES.contains(name));
+        }
+    }
+
+    public static Model model(UnitType u) {
+        boolean swims = !u.movement().contains(UnitType.Movement.GROUND) && !u.flies();
+        return new Model(u.name(), u.figures(), u.flies(), swims, false).faint(u.has(Ability.INVISIBILITY));
+    }
+
+    /** Bohater według pełnej nazwy, np. Brax the Dwarf. */
+    public static Model hero(String name) {
+        if (!Heroes.ALL.containsKey(name)) throw new IllegalArgumentException("Nieznany bohater: " + name);
+        return new Model(name, 1, name.equals("Fang the Draconian"), false, name.equals("Shin Bo the Ninja"));
+    }
+
+    public static java.util.Set<String> heroes() {
+        return Heroes.ALL.keySet();
+    }
+
+    public static void paintMap(Graphics2D g, UnitType u, Color banner, double x, double y, double size) {
+        paintMap(g, model(u), banner, x, y, size);
+    }
+
+    public static void paintUnit(Graphics2D g, UnitType u, Color banner, int alive, Rectangle2D field, boolean left) {
+        paintUnit(g, model(u), banner, alive, field, left);
+    }
+
     public static boolean has(UnitType u) {
-        return !u.fantastic() && drawing(u.name()).isPresent();
+        return drawing(u.name()).isPresent();
     }
 
     /** Jedna figurka z cieniem; (x, y) to ziemia pod nią, k skala (człowiek ma około 95 jednostek). */
-    public static void paint(Graphics2D g, UnitType u, Color banner, double x, double y, double k) {
+    public static void paint(Graphics2D g, Model u, Color banner, double x, double y, double k) {
         Rectangle2D size = bounds(u);
         Graphics2D d = (Graphics2D) g.create();
         d.translate(x, y);
         d.scale(k, k);
-        if (!swims(u)) shadow(d, u, size);
-        body(d, u, banner);
+        if (!u.swims() && !u.faint()) shadow(d, u, size);
+        if (u.faint()) outline(d, u, banner, k * Math.max(1, Math.abs(g.getTransform().getScaleX())));
+        else body(d, u, banner);
         d.dispose();
     }
 
+    /** Niewidzialny: blada, półprzezroczysta sylwetka z jasnym obrysem, bez cienia. scale: piksele na jednostkę rysunku. */
+    private static void outline(Graphics2D g, Model u, Color banner, double scale) {
+        int size = (int) Math.ceil(CANVAS * scale), reach = Math.max(1, (int) Math.round(scale * 1.1));
+        BufferedImage image = new BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB), faint = new BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D d = image.createGraphics();
+        double s = (double) size / CANVAS;
+        d.translate(CANVAS / 2 * s, FEET * s);
+        d.scale(s, s);
+        body(d, u, banner);
+        d.dispose();
+        int[] p = image.getRGB(0, 0, size, size, null, 0, size), q = new int[p.length];
+        for (int y = reach; y < size - reach; y++) {
+            for (int x = reach; x < size - reach; x++) {
+                int i = y * size + x, a = p[i] >>> 24;
+                if (a < 8) continue;
+                int near = Math.min(Math.min(p[i - reach] >>> 24, p[i + reach] >>> 24), Math.min(p[i - reach * size] >>> 24, p[i + reach * size] >>> 24));
+                double edge = (a - Math.min(a, near)) / 255.0;
+                Color c = Brush.mix(Brush.mix(new Color(p[i]), new Color(0xD8E4F4), 0.5), Color.WHITE, edge);
+                q[i] = (int) (a * (0.3 + 0.4 * edge)) << 24 | c.getRGB() & 0xFFFFFF;
+            }
+        }
+        faint.setRGB(0, 0, size, size, q, 0, size);
+        g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+        g.drawImage(faint, new java.awt.geom.AffineTransform(1 / s, 0, 0, 1 / s, -CANVAS / 2, -FEET), null);
+    }
+
     /** Figurka na mapę: mieści się w kwadracie o boku size, stoi na podstawce w kolorze gracza. */
-    public static void paintMap(Graphics2D g, UnitType u, Color banner, double x, double y, double size) {
+    public static void paintMap(Graphics2D g, Model u, Color banner, double x, double y, double size) {
         Rectangle2D r = bounds(u);
         double k = Math.min(size * 0.98 / Math.max(r.getWidth(), 60), size * 0.9 / Math.max(-r.getMinY(), 96)), cx = x + size / 2, cy = y + size * 0.89;
         Brush b = new Brush((Graphics2D) g.create(), banner);
@@ -69,7 +131,13 @@ public final class Figures {
     }
 
     /** Oddział na polu walki; polegli są ledwie widoczni. left: patrzy w lewo. */
-    public static void paintUnit(Graphics2D g, UnitType u, Color banner, int alive, Rectangle2D field, boolean left) {
+    public static void paintUnit(Graphics2D g, Model u, Color banner, int alive, Rectangle2D field, boolean left) {
+        if (u.name().equals("Hydra") && u.figures() > 1) {
+            // Figury Hydry to jej głowy: ciało jest jedno, a zabite głowy znikają.
+            Model body = new Model(alive == 0 ? "Hydra" : "Hydra/" + alive, 1, u.flies(), u.swims(), u.faint());
+            paintUnit(g, body, banner, Math.min(1, alive), field, left);
+            return;
+        }
         int n = u.figures(), columns = n == 1 ? 1 : n <= 4 ? 2 : n <= 6 ? 3 : 4, rows = (n + columns - 1) / columns;
         Rectangle2D r = bounds(u);
         double w = field.getWidth(), h = field.getHeight(), step = w / columns, stagger = rows == 1 ? 0 : step * 0.12;
@@ -96,7 +164,7 @@ public final class Figures {
     }
 
     /** Zajmowane miejsce przy skali 1, bez cienia; (0, 0) to ziemia pod figurką. */
-    static synchronized Rectangle2D bounds(UnitType u) {
+    static synchronized Rectangle2D bounds(Model u) {
         return BOUNDS.computeIfAbsent(u.name(), name -> {
             BufferedImage image = new BufferedImage(CANVAS, CANVAS, BufferedImage.TYPE_INT_ARGB);
             Graphics2D g = image.createGraphics();
@@ -116,9 +184,9 @@ public final class Figures {
         });
     }
 
-    private static synchronized BufferedImage sprite(UnitType u, Color banner, double k, double screen) {
+    private static synchronized BufferedImage sprite(Model u, Color banner, double k, double screen) {
         double scale = k * Math.max(1, Math.abs(screen));
-        return SPRITES.computeIfAbsent(u.name() + banner.getRGB() + "/" + Math.round(scale * 1000), key -> {
+        return SPRITES.computeIfAbsent(u.name() + u.faint() + banner.getRGB() + "/" + Math.round(scale * 1000), key -> {
             int size = (int) Math.ceil(CANVAS * scale);
             BufferedImage image = new BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB);
             Graphics2D g = image.createGraphics();
@@ -129,16 +197,12 @@ public final class Figures {
         });
     }
 
-    private static boolean swims(UnitType u) {
-        return !u.movement().contains(UnitType.Movement.GROUND) && u.movement().contains(UnitType.Movement.WATER);
-    }
-
     private static void hints(Graphics2D g) {
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         g.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_PURE);
     }
 
-    private static void shadow(Graphics2D g, UnitType u, Rectangle2D r) {
+    private static void shadow(Graphics2D g, Model u, Rectangle2D r) {
         hints(g);
         double rx = Math.min(r.getWidth() * 0.42, 74) * (u.flies() ? 0.7 : 1);
         g.setColor(new Color(0, 0, 0, u.flies() ? 60 : 80));
@@ -146,7 +210,7 @@ public final class Figures {
     }
 
     /** Lecące jednostki wiszą nad swoim cieniem. */
-    private static void body(Graphics2D g, UnitType u, Color banner) {
+    private static void body(Graphics2D g, Model u, Color banner) {
         hints(g);
         if (u.flies()) g.translate(0, -20);
         drawing(u.name()).orElseThrow(() -> new IllegalArgumentException("Brak figurki: " + u.name())).accept(new Brush(g, banner));
@@ -230,6 +294,9 @@ public final class Figures {
             default -> null;
         };
         if (special != null) return Optional.of(special);
+        if (unit.startsWith("Hydra/")) return Optional.of(Monsters.hydraWith(Integer.parseInt(unit.substring(6))));
+        Consumer<Brush> other = Heroes.ALL.containsKey(unit) ? Heroes.ALL.get(unit) : Monsters.drawing(unit);
+        if (other != null) return Optional.of(other);
         for (Race race : Race.values()) {
             if (race.prefix.isEmpty() || !unit.startsWith(race.prefix + " ")) continue;
             return Optional.ofNullable(switch (unit.substring(race.prefix.length() + 1)) {

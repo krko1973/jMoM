@@ -20,8 +20,9 @@ import java.util.TreeSet;
 import javax.imageio.ImageIO;
 import jmom.config.GameConfig;
 import jmom.config.UnitType;
+import jmom.ui.figure.Figures.Model;
 
-/** Sprawdza, czy każda zwykła jednostka ma własną figurkę, i zapisuje arkusze PNG: po jednym na rasę i jeden zbiorczy. */
+/** Sprawdza, czy każda jednostka, stwór i bohater mają własną figurkę, i zapisuje arkusze PNG: rasy, magie, bohaterowie i arkusze zbiorcze. */
 public final class Sheets {
     private static final Color BACK = new Color(0x1C1F29), CARD = new Color(0x2A2F3C), GOLD = new Color(0xE3B75B), TEXT = new Color(0xE6E6E6), BANNER = new Color(0x2F62B5);
     private static final int W = 348, H = 268;
@@ -29,34 +30,52 @@ public final class Sheets {
     private Sheets() {}
 
     public static void main(String[] args) throws IOException {
-        List<UnitType> units = GameConfig.load(Path.of("konfiguracja")).units.values().stream().filter(u -> !u.fantastic()).toList();
-        List<String> errors = check(units);
+        List<UnitType> types = List.copyOf(GameConfig.load(Path.of("konfiguracja")).units.values());
+        List<Model> units = types.stream().filter(u -> !u.fantastic()).map(Figures::model).toList();
+        List<Model> creatures = types.stream().filter(UnitType::fantastic).map(Figures::model).toList();
+        List<Model> heroes = Figures.heroes().stream().map(Figures::hero).toList();
+        List<Model> all = java.util.stream.Stream.of(units, creatures, heroes).flatMap(List::stream).toList();
+        List<String> errors = check(types, all);
+        if (heroes.size() != 35) errors.add("bohaterów jest " + heroes.size() + " zamiast 35");
         File folder = new File(args[0]);
         if (!folder.isDirectory() && !folder.mkdirs()) errors.add("nie można utworzyć " + folder);
         if (errors.isEmpty()) {
-            for (String race : new TreeSet<>(units.stream().flatMap(u -> u.races().stream()).toList())) {
-                sheet(folder, race, units.stream().filter(u -> u.races().equals(java.util.Set.of(race))).toList());
+            for (String race : new TreeSet<>(types.stream().flatMap(u -> u.races().stream()).toList())) {
+                sheet(folder, race, types.stream().filter(u -> u.races().equals(java.util.Set.of(race))).map(Figures::model).toList());
             }
-            sheet(folder, "Okręty i katapulta", units.stream().filter(u -> u.races().size() > 1).toList());
-            all(folder, units);
+            sheet(folder, "Okręty i katapulta", types.stream().filter(u -> u.races().size() > 1).map(Figures::model).toList());
+            for (String realm : new TreeSet<>(types.stream().filter(UnitType::fantastic).map(UnitType::realm).toList())) {
+                sheet(folder, "Stwory " + realm, types.stream().filter(u -> realm.equals(u.realm())).map(Figures::model).toList());
+            }
+            sheet(folder, "Bohaterowie zwykli", heroes.subList(0, 24));
+            sheet(folder, "Bohaterowie najsilniejsi", heroes.subList(24, 35));
+            List<Model> pairs = new ArrayList<>();
+            for (String name : List.of("War Trolls", "Great Drake", "High Men Swordsmen", "Paladins", "Nightblades", "Shin Bo the Ninja")) {
+                Model u = all.stream().filter(x -> x.name().equals(name)).findFirst().orElseThrow();
+                pairs.add(u.faint(false));
+                pairs.add(u.faint(true));
+            }
+            sheet(folder, "Niewidzialni", pairs, false);
+            all(folder, "wszystkie", units);
+            all(folder, "wszystkie-stwory", creatures);
+            all(folder, "wszyscy-bohaterowie", heroes);
         }
         for (String e : errors) System.out.println("BŁĄD figurki: " + e);
-        System.out.println(errors.isEmpty() ? "Figurki: " + units.size() + " jednostek, wszystko działa." : "Figurki: SĄ BŁĘDY.");
+        System.out.println(errors.isEmpty() ? "Figurki: " + units.size() + " jednostek, " + creatures.size() + " stworów, " + heroes.size() + " bohaterów, wszystko działa." : "Figurki: SĄ BŁĘDY.");
         System.exit(errors.isEmpty() ? 0 : 1);
     }
 
-    private static List<String> check(List<UnitType> units) {
+    private static List<String> check(List<UnitType> types, List<Model> units) {
         List<String> errors = new ArrayList<>();
         Map<Integer, String> seen = new HashMap<>();
-        for (UnitType u : units) {
-            if (!Figures.has(u)) {
-                errors.add(u.name() + ": brak rysunku");
-                continue;
-            }
+        for (UnitType u : types) if (!Figures.has(u)) errors.add(u.name() + ": brak rysunku");
+        if (!errors.isEmpty()) return errors;
+        if (units.stream().filter(Model::faint).count() != 2) errors.add("obrys powinni mieć tylko Nightblades i Shin Bo");
+        for (Model u : units) {
             Rectangle2D r = Figures.bounds(u);
             if (r.getHeight() < 50) errors.add(u.name() + ": pusty albo za mały rysunek " + r);
-            if (r.getMinX() < -250 || r.getMaxX() > 250 || r.getMinY() < -390) errors.add(u.name() + ": rysunek wychodzi poza obszar " + r);
-            if (u.flies() ? r.getMaxY() > 0 : r.getMaxY() > 14 || r.getMaxY() < -4) errors.add(u.name() + ": zła wysokość nad ziemią " + r);
+            if (r.getMinX() < -270 || r.getMaxX() > 270 || r.getMinY() < -430) errors.add(u.name() + ": rysunek wychodzi poza obszar " + r);
+            if (u.flies() ? r.getMaxY() > 0 : r.getMaxY() > 16 || r.getMaxY() < -4) errors.add(u.name() + ": zła wysokość nad ziemią " + r);
             BufferedImage image = new BufferedImage(200, 200, BufferedImage.TYPE_INT_ARGB);
             Graphics2D g = image.createGraphics();
             Figures.paintMap(g, u, BANNER, 0, 0, 200);
@@ -76,7 +95,12 @@ public final class Sheets {
         return g;
     }
 
-    private static void sheet(File folder, String title, List<UnitType> units) throws IOException {
+    private static void sheet(File folder, String title, List<Model> units) throws IOException {
+        sheet(folder, title, units, true);
+    }
+
+    /** solid: duży rysunek bez niewidzialności, żeby było widać, jak jednostka wygląda. */
+    private static void sheet(File folder, String title, List<Model> units, boolean solid) throws IOException {
         int columns = 4, rows = (units.size() + columns - 1) / columns;
         BufferedImage image = new BufferedImage(20 + columns * (W + 12), 70 + rows * (H + 12), BufferedImage.TYPE_INT_RGB);
         Graphics2D g = open(image);
@@ -85,18 +109,18 @@ public final class Sheets {
         g.drawString(title, 20, 42);
         g.setFont(new Font("DejaVu Sans", Font.PLAIN, 13));
         g.setColor(TEXT);
-        g.drawString("Duży rysunek, obok oddział w walce i figurka na mapie", 340, 40);
-        for (int i = 0; i < units.size(); i++) card(g, units.get(i), 16 + i % columns * (W + 12), 60 + i / columns * (H + 12));
+        g.drawString("Duży rysunek, obok oddział w walce i figurka na mapie", 440, 40);
+        for (int i = 0; i < units.size(); i++) card(g, units.get(i), solid, 16 + i % columns * (W + 12), 60 + i / columns * (H + 12));
         g.dispose();
         ImageIO.write(image, "png", new File(folder, title.toLowerCase(java.util.Locale.ROOT).replace("ę", "e").replace(' ', '-') + ".png"));
     }
 
-    private static void card(Graphics2D g, UnitType u, int x, int y) {
+    private static void card(Graphics2D g, Model u, boolean solid, int x, int y) {
         g.setColor(CARD);
         g.fill(new RoundRectangle2D.Double(x, y, W, H, 12, 12));
         Rectangle2D r = Figures.bounds(u);
         double k = Math.min(1.75, Math.min(200 / r.getWidth(), 212 / -r.getMinY()));
-        Figures.paint(g, u, BANNER, x + 108 - r.getCenterX() * k, y + 226, k);
+        Figures.paint(g, solid ? u.faint(false) : u, BANNER, x + 108 - r.getCenterX() * k, y + 226, k);
         Rectangle2D field = new Rectangle2D.Double(x + 222, y + 14, 116, 116);
         ground(g, u, field);
         Figures.paintUnit(g, u, BANNER, u.figures(), field, false);
@@ -104,24 +128,24 @@ public final class Sheets {
         ground(g, u, tile);
         Figures.paintMap(g, u, BANNER, tile.getX(), tile.getY(), 48);
         g.setColor(TEXT);
-        g.setFont(new Font("DejaVu Sans", Font.BOLD, 14));
+        g.setFont(new Font("DejaVu Sans", Font.BOLD, u.name().length() > 22 ? 12 : 14));
         g.drawString(u.name(), x + 12, y + 256);
         g.setFont(new Font("DejaVu Sans", Font.PLAIN, 12));
         g.setColor(new Color(0x9AA3B5));
-        g.drawString("figur: " + u.figures() + (u.flies() ? ", lata" : ""), x + 232, y + 256);
+        g.drawString("figur: " + u.figures() + (u.flies() ? ", lata" : "") + (u.faint() ? ", ukryty" : ""), x + 222, y + 256);
     }
 
-    private static void ground(Graphics2D g, UnitType u, Rectangle2D r) {
-        boolean sea = java.util.Set.of(UnitType.Movement.WATER).equals(u.movement());
+    private static void ground(Graphics2D g, Model u, Rectangle2D r) {
+        boolean sea = u.swims();
         g.setPaint(new GradientPaint(0, (float) r.getY(), new Color(sea ? 0x3A6E9C : 0x5C7A44), 0, (float) r.getMaxY(), new Color(sea ? 0x28527C : 0x456036)));
         g.fill(r);
     }
 
-    private static void all(File folder, List<UnitType> units) throws IOException {
-        int columns = 12, cell = 150, rows = (units.size() + columns - 1) / columns;
+    private static void all(File folder, String file, List<Model> units) throws IOException {
+        int columns = 10, cell = 180, rows = (units.size() + columns - 1) / columns;
         BufferedImage image = new BufferedImage(columns * cell + 20, rows * (cell + 18) + 20, BufferedImage.TYPE_INT_RGB);
         Graphics2D g = open(image);
-        g.setFont(new Font("DejaVu Sans", Font.PLAIN, 11));
+        g.setFont(new Font("DejaVu Sans", Font.PLAIN, 12));
         for (int i = 0; i < units.size(); i++) {
             int x = 10 + i % columns * cell, y = 10 + i / columns * (cell + 18);
             g.setColor(CARD);
@@ -132,6 +156,6 @@ public final class Sheets {
             g.drawString(name, x + (cell - g.getFontMetrics().stringWidth(name)) / 2, y + cell + 4);
         }
         g.dispose();
-        ImageIO.write(image, "png", new File(folder, "wszystkie.png"));
+        ImageIO.write(image, "png", new File(folder, file + ".png"));
     }
 }
