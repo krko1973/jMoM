@@ -21,6 +21,10 @@ Powstał 2026-12-28 na polecenie użytkownika, który zapowiedział dokładną w
 
 Następne kroki: decyzje z sekcji „Do decyzji użytkownika”, porównanie ze zrzutami walk z oryginału, potem bohaterowie i potwory.
 
+## Figurki
+
+Gotowe dla wszystkich 118 zwykłych jednostek: na mapie i w symulatorze pojedynku ([figurki.md](figurki.md)). Zostały stwory, animacje i pole walki w rzucie ukośnym, na podstawie zrzutów użytkownika.
+
 ## Do ustalenia ze zrzutów
 
 - Złoto na start na poziomach Normal i Hard (Easy: 100). Hipoteza: 75 i 50.

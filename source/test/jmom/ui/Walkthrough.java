@@ -124,6 +124,8 @@ public final class Walkthrough {
         s.press("Następna tura");
         Screen.check("po turze przybywa wiersz, a jazda podchodzi o 2 pola", course.getRowCount() == 2 && course.getValueAt(1, 1).equals(3));
         s.press("Następna tura", "Następna tura");
+        // Walka bywa rozstrzygnięta już w trzeciej turze, a dalej potrzebna jest trwająca.
+        for (int i = 0; i < 100 && !s.enabled("Do końca"); i++) s.press("Nowe rzuty", "Następna tura", "Następna tura", "Następna tura");
         JCheckBox dice = box("Pokaż kości");
         String brief = log();
         dice.doClick();

@@ -29,7 +29,7 @@ cd /home/krko/AI-Workspace/projects/own-products/jMoM/source
 
 Ikona w menu aplikacji: `./skrot.sh` (raz, oraz po przeniesieniu folderu). Zapisuje `jmom.desktop` w `~/.local/share/applications` i `jmom.png` w `~/.local/share/icons/hicolor`.
 
-Testy: `./testy.sh`, około 15 sekund. Sprawdzają logikę, walkę, przejście przez całą grę (przyciski, mysz, klawisze) i najmniejsze okno. Nie otwierają okna, a obrazy ekranów zapisują w `build/zrzuty`. Na końcu pojawia się „RAZEM: wszystko działa” albo „RAZEM: SĄ BŁĘDY”. Oba skrypty kompilują kod i korzystają tylko z zainstalowanej Javy 21.
+Testy: `./testy.sh`, około 15 sekund. Sprawdzają logikę, walkę, figurki, przejście przez całą grę (przyciski, mysz, klawisze) i najmniejsze okno. Nie otwierają okna, a obrazy ekranów zapisują w `build/zrzuty`. Na końcu pojawia się „RAZEM: wszystko działa” albo „RAZEM: SĄ BŁĘDY”. Oba skrypty kompilują kod i korzystają tylko z zainstalowanej Javy 21.
 
 ## Układ
 
@@ -43,9 +43,11 @@ Testy: `./testy.sh`, około 15 sekund. Sprawdzają logikę, walkę, przejście p
 | `src/jmom/combat` | Pojedynek: kolejność kroków, trafienia, obrona, cechy (`docs/symulator-walki.md`) |
 | `src/jmom/game` | Stan gry, działania gracza, fazy tury |
 | `src/jmom/ui` | Ekran. Reszta kodu od niego nie zależy |
+| `src/jmom/ui/figure` | Figurki jednostek rysowane kodem (`docs/figurki.md`) |
 | `test/jmom/Tests.java` | Testy logiki, w tym gry odtworzone z oryginału |
 | `test/jmom/combat/CombatTests.java` | Testy walki; `test/jmom/Check.java` to obsługa wspólna z testami logiki |
 | `test/jmom/ui` | Testy ekranów: `Walkthrough` (przejście przez grę), `SmallWindows` (małe okna), `Screen` (wspólna obsługa) |
+| `test/jmom/ui/figure/Sheets.java` | Sprawdza figurki i zapisuje arkusze PNG; `./figurki.sh` odświeża te w `docs/figurki` |
 
 Losowość w rozgrywce przechodzi przez `Dice`, dzięki czemu każdy rzut trafia do dziennika. Budowa mapy ma osobny generator i nie jest zapisywana rzut po rzucie.
 

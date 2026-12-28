@@ -152,6 +152,7 @@ Według decyzji o wersji wzorcowej symulator stosuje poprawki z nieoficjalnych �
 - Spojrzenie to jeden ukryty atak o sile 1 na całą jednostkę. Źródło nie mówi, czy każda z czterech figur Gorgons wykonuje go osobno.
 - Kara do kontrataku liczy starcie z Haste jako jeden atak.
 - Holy Bonus i Resistance to All działają tylko na samą jednostkę, bo w pojedynku nie ma innych.
+- Do scenariuszy bohaterów (przykład użytkownika): [Aerie the Illusionist](https://masterofmagic.fandom.com/wiki/Aerie_the_Illusionist) strzela atakiem Illusion, który omija obronę także przy Magic Immunity, więc szybko niszczy Paladins.
 - Plac jest pusty: bez terenu, murów, węzłów i broni magicznej. Okręty walczą na nim jak jednostki lądowe.
 - Caster, Web Spell, Summon Demons, Dispel Evil, Create Undead, Teleporting i podobne cechy jeszcze nie działają. Okienko wymienia je jako „bez wpływu na symulację”. Dotyczy to także czarów Arch Angel, Djinn i Efreet; dwaj ostatni strzelają, płacąc 3 many za strzał.
 

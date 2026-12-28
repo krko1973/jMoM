@@ -21,8 +21,10 @@ import javax.swing.SwingUtilities;
 import jmom.city.City;
 import jmom.city.CityEconomy;
 import jmom.city.Unit;
+import jmom.config.UnitType;
 import jmom.game.Game;
 import jmom.world.WorldMap.Pos;
+import jmom.ui.figure.Figures;
 
 /** Duża mapa. Pokazuje tylko to, co gracz odkrył. */
 final class MapPanel extends JPanel {
@@ -293,7 +295,7 @@ final class MapPanel extends JPanel {
         g.draw(way);
     }
 
-    /** Oddziały na polu: w mieście mały znaczek z liczbą, poza miastem pełny znak. */
+    /** Oddziały na polu: w mieście mały znaczek z liczbą, poza miastem figurka. */
     private void units(Graphics2D g, Pos p) {
         List<Unit> here = game.unitsAt(p);
         Graphics2D d = (Graphics2D) g.create();
@@ -303,11 +305,14 @@ final class MapPanel extends JPanel {
         if (inCity) {
             d.scale(0.42, 0.42);
         } else {
-            d.translate(4, 3);
-            d.scale(0.8, 0.8);
+            d.translate(1, 0);
+            d.scale(0.95, 0.95);
         }
         Unit first = here.stream().filter(u -> marching.contains(u)).findFirst().orElse(here.get(0));
-        UnitIcon.paint(d, first, new Color(game.banner.rgb));
+        Color banner = new Color(game.banner.rgb);
+        UnitType type = inCity ? null : type(first);
+        if (type != null) Figures.paintMap(d, type, banner, 0, 0, 40);
+        else UnitIcon.paint(d, first, banner);
         if (here.size() > 1) {
             d.setFont(new Font(Font.SANS_SERIF, Font.BOLD, inCity ? 22 : 15));
             String n = String.valueOf(here.size());
@@ -318,5 +323,11 @@ final class MapPanel extends JPanel {
             d.drawString(n, 44 - w / 2, inCity ? 21 : 14);
         }
         d.dispose();
+    }
+
+    /** Jednostka z listy wszystkich ras, np. Swordsmen u Gnolls to Gnoll Swordsmen; null, gdy nie ma figurki. */
+    private UnitType type(Unit u) {
+        return game.config.units.values().stream().filter(t -> t.races().contains(u.race.name()) && (t.name().equals(u.name) || t.name().endsWith(" " + u.name)))
+                .filter(Figures::has).findFirst().orElse(null);
     }
 }
