@@ -126,7 +126,7 @@ final class CityPanel extends JPanel implements Scrollable {
         add(wrapped(String.join(", ", c.buildings)));
         header("Garnizon");
         List<String> units = new ArrayList<>();
-        c.garrison.forEach(u -> units.add(u.name + " (dośw. " + u.experience + ")"));
+        c.garrison.forEach(u -> units.add(u.name + " (" + game.config.levels.get(game.level(u)).name() + ", dośw. " + u.experience + ")"));
         add(wrapped(units.isEmpty() ? "Miasto bez obrony" : String.join(", ", units)));
         add(Box.createVerticalGlue());
     }

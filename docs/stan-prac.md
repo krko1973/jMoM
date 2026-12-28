@@ -8,7 +8,7 @@ Nowa gra w krokach, mapa samotnej wyspy, ruch i rozkazy oddziałów, miasta ze s
 
 ## Co robimy teraz
 
-Użytkownik gra w oryginał (1.31) kolejnymi rasami po 25–30 tur, wyłącznie ekonomicznie, i robi zrzuty do `/home/krko/Pictures/Screenshots`. Na jego znak agent czyta nowe zrzuty, odtwarza grę w silniku, dopisuje test i serię w `porownanie-z-oryginalem.md`. Gotowe: Klackons (`shenKhi`), Barbarians (`hannover`), Gnolls (`creymona`). Zostało 11 ras. Ostatni przejrzany zrzut: `Screenshot_2026-12-28_00-00-06.png`.
+Użytkownik gra w oryginał (1.31) kolejnymi rasami po 25–30 tur, wyłącznie ekonomicznie, i robi zrzuty do `/home/krko/Pictures/Screenshots`. Na jego znak agent czyta nowe zrzuty, odtwarza grę w silniku, dopisuje test i serię w `porownanie-z-oryginalem.md`. Gotowe: Klackons (`shenKhi`), Barbarians (`hannover`), Gnolls (`creymona`). Zostało 11 ras. Halflings (miasto Cornberry, poziom Normal, 80 zrzutów z 2026-12-28 od 10:46 do 13:43) czekają na porównanie; jest tam też walka z najeźdźcami. Ostatni przejrzany zrzut: `Screenshot_2026-12-28_00-00-06.png`.
 
 - Numer tury liczymy z daty albo many (+3 na turę przy mocy 10, +4 po Shrine, +5 przy mocy 14).
 - Testy porównawcze używają `C131`: zasady 1.31, czyli nadwyżka produkcji i mieszkańców przepada.
@@ -23,11 +23,11 @@ Następne kroki: decyzje z sekcji „Do decyzji użytkownika”, porównanie ze 
 
 ## Figurki
 
-Gotowe dla 118 zwykłych jednostek i 44 stworów (mapa i symulator pojedynku) oraz dla 35 bohaterów (na razie same rysunki, [figurki.md](figurki.md)). Następny krok: bohaterowie w grze, z losowanymi umiejętnościami. Zostały też animacje i pole walki w rzucie ukośnym, na podstawie zrzutów użytkownika.
+Gotowe dla 118 zwykłych jednostek i 44 stworów (mapa i symulator pojedynku) oraz dla 35 bohaterów (na razie same rysunki i portrety, [figurki.md](figurki.md)). Okna bohatera, najemników i karta jednostki mają przyjęty wygląd; medale doświadczenia są w grze. Okno początku tury i sceny magii to szkice, do oceny ([interfejs.md](interfejs.md)). Okien ofert w grze jeszcze nie ma. Następny krok po zgodzie użytkownika: bohaterowie w grze, z losowanymi umiejętnościami. Zostały też animacje i pole walki w rzucie ukośnym, na podstawie zrzutów użytkownika.
 
 ## Do ustalenia ze zrzutów
 
-- Złoto na start na poziomach Normal i Hard (Easy: 100). Hipoteza: 75 i 50.
+- Złoto na start na poziomie Hard. Easy: 100, Normal: 75 (zrzuty z 2026-12-28 13:32). Hipoteza dla Hard: 50.
 - Czy kolejne nowe miasta też zaczynają od 1000 mieszkańców i wzrostu dla wielkości 0 (zgadzają się dwa przypadki).
 
 ## Odłożone

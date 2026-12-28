@@ -231,6 +231,7 @@ public final class Tests {
         test("Miasto odkrywa 21 pól, bez narożników", Tests::citySight);
         test("Nazwy miast z listy rasy, bez powtórzeń", Tests::cityNames);
         test("Brak żywności rozwiązuje najnowszy oddział", Tests::armyStarves);
+        test("Poziomy doświadczenia i Warlord", Tests::levels);
         test("Wyspa: spójna, z marginesem, bez rzek donikąd", Tests::islands);
         test("To samo ziarno daje tę samą grę", Tests::repeatable);
         test("200 tur dla każdej rasy bez błędu", Tests::longGames);
@@ -1099,6 +1100,20 @@ public final class Tests {
         for (City c : g.cities) yes(c.name, C.cityNames.get(c.race.name()).contains(c.name));
         eq("bez powtórzeń", g.cities.size(), (int) g.cities.stream().map(c -> c.name).distinct().count());
         eq("na starcie dwa oddziały w stolicy", 2, g.cities.get(0).garrison.size());
+    }
+
+    private static void levels() {
+        Game g = new Game(C, Plane.ARCANUS, "Klackons", 5);
+        Unit u = g.units.get(0);
+        int[][] steps = {{0, 0}, {19, 0}, {20, 1}, {59, 1}, {60, 2}, {120, 3}, {5000, 3}};
+        for (int[] s : steps) {
+            u.experience = s[0];
+            eq("poziom przy " + s[0], s[1], g.level(u));
+        }
+        g.wizard = new Wizard("Warlord", Map.of(), List.of("Warlord"));
+        eq("Warlord: Ultra-Elite", "Ultra-Elite", C.levels.get(g.level(u)).name());
+        u.experience = 0;
+        eq("Warlord: rekrut jest Regular", "Regular", C.levels.get(g.level(u)).name());
     }
 
     private static void armyStarves() {

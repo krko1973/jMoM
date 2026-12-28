@@ -6,6 +6,7 @@ import java.util.Set;
 /** Zdolność czarodzieja i księgi, których wymaga przy tworzeniu postaci. */
 public record Retort(String name, int cost, String text, Map<Magic, Integer> books, int inOne, int realms, int each) {
     public static final String MYRRAN = "Myrran";
+    public static final String WARLORD = "Warlord";
     public static final String MANA_FOCUSING = "Mana Focusing";
     /** Obie dają to samo i nie sumują się. */
     public static final Set<String> RELIGIOUS = Set.of("Divine Power", "Infernal Power");

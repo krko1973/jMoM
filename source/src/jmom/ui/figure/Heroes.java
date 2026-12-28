@@ -55,9 +55,9 @@ final class Heroes {
         all.put("Valana the Bard", hero(DARK_BLOND, man, Dress.CLOTH, Hat.NONE, Weapon.LUTE, false,
                 Look.of(FAIR, 0xC8452A, Hair.LONG).shirt(0x58B84A, GOLD).legs(0x7A5A3C, 0x3468B8).size(0.88, 0.96)));
         all.put("Bahgtru the Orc Warrior", hero(BROWN, Race.ORC, Dress.CLOTH, Hat.NONE, Weapon.AXE, false,
-                Look.of(0xB4573F, 0x8E8E90, Hair.BALD).shirt(0x74408E, GOLD).legs(0xB0342E, LEATHER).eyes(0xFF3A2A).size(1.28, 1)));
-        all.put("Serena the Healer", hero(LIGHT_BROWN, man, Dress.WHITE_ROBE, Hat.NONE, Weapon.HOLY, false,
-                Look.of(FAIR, 0x231E26, Hair.LONG).shirt(0x7E4AA0, GOLD).mark(Mark.EARRING).size(0.88, 0.98)));
+                Look.of(0xE2A698, 0x8E8E90, Hair.BALD).shirt(0x74408E, GOLD).legs(0xB0342E, LEATHER).eyes(0xFF3A2A).mark(Mark.SNOUT).size(1.28, 1)));
+        all.put("Serena the Healer", hero(LIGHT_BROWN, man, Dress.WHITE_ROBE, Hat.BERET, Weapon.HOLY, false,
+                Look.of(FAIR, 0x231E26, Hair.SHORT).shirt(0x7E4AA0, GOLD).hat(0x5A3A34).mark(Mark.EARRING).size(0.88, 0.98)));
         all.put("Shuri the Huntress", hero(LIGHT_BROWN, man, Dress.CLOTH, Hat.NONE, Weapon.BOW, false,
                 Look.of(0xC48A5A, 0xEBCB6A, Hair.LONG).shirt(0x86B8E0, 0xE8F0F8).legs(0x55585F, LEATHER).mark(Mark.HEADBAND).hat(0x2F62B5).size(0.9, 0.98)));
         all.put("Theria the Thief", hero(BLOND, man, Dress.LEATHER, Hat.NONE, Weapon.DAGGERS, false,
@@ -99,7 +99,7 @@ final class Heroes {
         all.put("Yramrag the Warlock", hero(BLOND, man, Dress.MAGE_ROBE, Hat.NONE, Weapon.POWER, false,
                 Look.of(0xE0B898, 0xF4F4F6, Hair.WILD).shirt(0x6E3E98, 0xD8C8FF).mark(Mark.EYE_PATCH, Mark.SCAR).power(0xA8B8FF)));
         all.put("Mystic X the Unknown", hero(BROWN, man, Dress.MAGE_ROBE, Hat.SHROUD, Weapon.POWER, false,
-                Look.of(0x3A3E50, 0x1E1816, Hair.BALD).shirt(0x2F559E, GOLD).hat(0x2F559E).eyes(0x58F070).cape(0x24427E).power(0x58F070)));
+                Look.of(0x3A3E50, 0x1E1816, Hair.BALD).shirt(0x2F559E, GOLD).hat(0x2F559E).eyes(0x3CDCEC).cape(0x24427E).power(0x3CDCEC)));
         // chwała 40
         all.put("Aerie the Illusionist", hero(LIGHT_BROWN, man, Dress.MAGE_ROBE, Hat.NONE, Weapon.MASK, false,
                 Look.of(0xF8DCC0, 0xF2D468, Hair.SHORT).shirt(0xF2B02E, 0xE0561E).cape(0xE8702A).power(0xFFC23A).size(0.82, 0.86)));

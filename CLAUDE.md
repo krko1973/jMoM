@@ -53,6 +53,8 @@ Gra w Javie z dopracowanym, profesjonalnie wyglądającym frontendem, odwzorowuj
 | Hierarchia źródeł: Fandom najbardziej wiarygodny; StrategyWiki i LP Archive służą do porównań i wykrywania różnic | ACCEPTED (2026-12-27) |
 | Wartości, które mogą się zmieniać, w zewnętrznych plikach konfiguracyjnych edytowalnych przed startem gry; ograniczenia logiki w konfiguracji wewnętrznej (`docs/konfiguracja.md`) | ACCEPTED (2026-12-27), podział wartości w trakcie kodowania |
 | Figurki jednostek rysowane od zera w stylu „malowana miniatura”, osobno na mapę i do walki (`docs/figurki.md`) | ACCEPTED (2026-12-28) |
+| Stwory mogą zgłaszać się do wynajęcia; własna zmiana jMoM względem oryginału (`docs/interfejs.md`) | ACCEPTED (2026-12-28): im wyższa trudność, tym rzadziej, ale silniejsze; liczby i cena OPEN |
+| Okno na początku tury zbiera magię, gości, świat i miasta; gospodarkę załatwia się w nim, przed ruchem oddziałów (`docs/interfejs.md`) | ACCEPTED (2026-12-28), szczegóły OPEN |
 | Dźwięki i teksty: własne, na wolnej licencji czy z oryginału | OPEN |
 
 Status `ACCEPTED` nadaje tylko użytkownik. Nie traktuj pozycji `OPEN` jako rozstrzygniętych.

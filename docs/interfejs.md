@@ -249,3 +249,112 @@ Pełnej listy ustawień z 1.31 nie ma w żadnej z trzech baz. Potrzebny jest zrz
 | Scouting III | 3 pola |
 
 Premii za patrol źródła nie podają. Według Fandomu zasięg jednostki można zwiększyć tylko przez nadanie jej lotu. Decyzja użytkownika (2026-12-27): patrol nie daje premii do widoczności.
+
+## Okno zgłoszenia bohatera
+
+**Status:** wygląd `ACCEPTED` (użytkownik, 2026-12-28): [Serena](szkic-oferta-serena.png), [Bahgtru](szkic-oferta-bahgtru.png).
+
+Oryginał 1.31 (zrzuty użytkownika z 2026-12-27) pokazuje kolejno: cenę na czerwonej wstędze, portret, imię, przydomek, ruch, utrzymanie, rzędy ikon (Melee, Range, Armor, Resist, Hits), umiejętności oraz przyciski Hire i Reject.
+
+W jMoM kolejność jest ta sama. Dochodzą: figurka z mapy, liczby obok ikon, opis każdej umiejętności, oznaczenie wylosowanej, rodzaje przedmiotów, poziom oraz złoto i dochód po zatrudnieniu.
+
+Zrzuty potwierdzają losowanie umiejętności: Bahgtru miał dodatkowo Might +1 (atak 7 zamiast 6), a Serena Caster 10 zamiast 7,5. Bahgtru kosztował 50 zamiast 100, bo czarodziej był Charismatic.
+
+### Najemnicy i karta jednostki
+
+**Status:** wygląd `ACCEPTED` (użytkownik, 2026-12-28): [najemnicy](szkic-oferta-najemnicy.png), [Great Wyrm](szkic-karta-great-wyrm.png).
+
+- To samo okno co u bohatera; zamiast portretu duża figurka, pod nią oddziały w szyku.
+- W rzędzie stoi najwyżej 15 ikon, w trzech piątkach. Gdy jest ich więcej, pełne rzędy stoją z tyłu, a reszta z przodu. Great Wyrm ma 45 serc, czyli trzy rzędy.
+- Rany: serca szarzeją.
+
+Zasady najemników ([Mercenaries](https://masterofmagic.fandom.com/wiki/Mercenaries), wersja nieokreślona):
+
+- od 30. tury; szansa 1% na turę i 1% więcej za każde 20 chwały, podwojona z Famous, najwyżej 10%;
+- 1–3 oddziały jednego rodzaju, przyjmowane albo odrzucane razem, każdej rasy z planu, na którym gracz jest obecny; nigdy Settlers ani okręty;
+- liczba i doświadczenie to osobne rzuty 1–100 plus chwała: do 60 jeden oddział i Regular, 61–90 dwa i Veteran, powyżej trzy i Elite;
+- cena jednego oddziału: koszt budowy × (poziom + 3) / 2, z Charismatic połowa; gdy nie stać gracza na całość, oferta się nie pokazuje;
+- stają w mieście z twierdzą i mogą ruszyć od razu.
+
+**Stwory do wynajęcia (`ACCEPTED`, użytkownik, 2026-12-28):** pierwsza własna zmiana jMoM względem oryginału. Według Fandomu stwory nigdy nie są najemnikami, ale użytkownik pamięta z poziomu Intro, że zgłosił się Great Wyrm albo inny stwór.
+
+Zasada `ACCEPTED` (użytkownik, 2026-12-28): im wyższy poziom trudności, tym rzadziej przychodzą, ale tym silniejsze. Na Intro np. Phantom Warriors, na Normal Phantom Beast, na najwyższym Sky Drake, i to „ultra rzadko”.
+
+Siłę dobrze oddaje rzadkość czaru, który stwora przywołuje. Liczby to propozycja Claude'a, `OPEN`:
+
+| Poziom | Rzadkość czaru | Przykłady | Szansa na turę | Średnio na 200 tur |
+|---|---|---|---|---|
+| Intro | Common | Phantom Warriors, War Bears, Hell Hounds | 1% | 2 oferty |
+| Easy | Common i Uncommon | Nagas, Unicorns | 0,7% | 1,4 |
+| Normal | Uncommon | Phantom Beast, Gargoyles, Basilisk | 0,4% | 0,8 |
+| Hard | Rare | Angel, Efreet, Storm Giant | 0,2% | 0,4 |
+| Impossible | Very Rare | Sky Drake, Great Wyrm, Hydra | 0,1% | 0,2 |
+
+Według tej tabeli Great Wyrm nie przyjdzie na Intro. Stwory, które w oryginale przywołuje się tylko na czas walki (np. Phantom Warriors, Fire Elemental), po zatrudnieniu zostają na stałe. `OPEN`: cena i utrzymanie.
+
+### Medale doświadczenia na ikonie
+
+**Status:** wygląd `ACCEPTED` (użytkownik, 2026-12-28): [szkic](szkic-medale.png). Działa na mapie (oddziały poza miastem) i w symulatorze pojedynku; karta miasta podaje nazwę poziomu. Warlord jest liczony, Crusade i bohaterowie jeszcze nie.
+
+W dolnym rogu ikony jednostki albo bohatera stoją kropki, jak w oryginale ([Experience Level](https://masterofmagic.fandom.com/wiki/Experience_Level), wersja nieokreślona):
+
+| Medale | Zwykła jednostka (doświadczenie) | Bohater |
+|---|---|---|
+| brak | Recruit (0) | Hero |
+| 1 srebrny | Regular (20) | Myrmidon |
+| 2 srebrne | Veteran (60) | Captain |
+| 3 srebrne | Elite (120) | Commander |
+| 1 złoty | Ultra-Elite (120 oraz Warlord albo Crusade) | Champion |
+| 2 złote | Champion (120 oraz Warlord i Crusade) | Lord |
+| 3 złote | – | Grand Lord |
+| 1 czerwony | – | Super Hero |
+| 2 czerwone | – | Demi-God |
+
+Kolejność kolorów i medale zwykłych jednostek podaje źródło. Rozpisanie medali na poziomy bohaterów to wniosek z tej samej skali, do sprawdzenia na zrzucie.
+
+- [Warlord](https://masterofmagic.fandom.com/wiki/Warlord), zdolność czarodzieja: zwykłe jednostki i bohaterowie poziom wyżej.
+- [Crusade](https://masterofmagic.fandom.com/wiki/Crusade), czar globalny Life: poziom wyżej, dopóki trwa; sumuje się z Warlord.
+- [Heroism](https://masterofmagic.fandom.com/wiki/Heroism), czar Life na jedną jednostkę: od razu Elite, u bohatera Commander.
+- Stwory nie zdobywają doświadczenia i nie mają medali. [Undead](https://masterofmagic.fandom.com/wiki/Undead), czyli ożywiona zwykła jednostka, zachowuje poziom z chwili ożywienia, ale dalej nie awansuje.
+- Jednostka z [Chaos Channels](https://masterofmagic.fandom.com/wiki/Chaos_Channels) w 1.31 nie dostaje doświadczenia za walkę, tylko 1 punkt na turę; od 1.40 dostaje oba.
+
+## Okno wydarzeń na początku tury
+
+**Status:** pomysł i kierunek `ACCEPTED` (użytkownik, 2026-12-28); rozbudowana wersja do oceny: [szkic](szkic-wydarzenia.png).
+
+Cel użytkownika: w tym oknie załatwia się gospodarkę i rozwój, a po jego zamknięciu zostaje już tylko ruch oddziałów. Do miasta nadal można wejść z mapy.
+
+| Część | Co się w niej pojawia |
+|---|---|
+| Magia | odkryty czar i wybór następnego badania; skutek czaru zleconego wcześniej: Summon Hero, Summon Champion, Enchant Item, Create Artifact |
+| Goście | bohater, najemnicy, stwór do wynajęcia (zmiana jMoM), kupiec z jednym magicznym przedmiotem |
+| Świat | potwory i najeźdźcy, którzy ruszyli na mapę, oraz 18 zdarzeń losowych ([lista](faza-mapa-i-zdarzenia.md)) |
+| Miasta | osada stała się miastem, miasto urosło, ukończona budowa, gotowy oddział |
+
+Miasta (życzenia użytkownika, 2026-12-28):
+
+- miasto ma ikonę; kliknięcie otwiera kartę miasta, gdzie zleca się budowę albo scenariusz;
+- po zamknięciu karty miasto gaśnie na liście.
+
+Propozycje Claude'a, `OPEN`:
+
+- miasto występuje raz, ze wszystkimi swoimi wydarzeniami; najwyżej stoją te bez planu budowy, w złotej ramce;
+- okno pokazuje się tylko wtedy, gdy coś się wydarzyło, a puste części są pomijane;
+- nierozstrzygnięte sprawy zostają na liście „Aktywna tura” do końca tury;
+- o potworach gra mówi tylko wtedy, gdy gracz widzi to pole.
+
+Bohater, najemnicy i kupiec losują się niezależnie, więc mogą przyjść w tej samej turze ([Merchant](https://masterofmagic.fandom.com/wiki/Merchant), [Event](https://masterofmagic.fandom.com/wiki/Event)). Wyłączenie zdarzeń losowych ich nie dotyczy. Nowe zdarzenie losowe jest najwyżej jedno na turę.
+
+### Sceny magii
+
+**Status:** szkic do oceny: [trzy sceny](szkic-sceny-magii.png). W grze mają być animowane.
+
+Oryginał 1.31 według opisu użytkownika (animacji nie da się złapać na zrzucie):
+
+- odkryty czar: niebieski płomień bije w górę, a strony księgi się przewracają; potem księga wyboru następnego badania;
+- Summon Hero i Summon Champion: z niebieskiego kręgu wyłania się żółta, przezroczysta postać;
+- Enchant Item i Create Artifact: z takiego samego kręgu wyłania się przedmiot w skrzyni.
+
+Księga wyboru (zrzut użytkownika z 2026-12-28): do 8 czarów na dwóch stronach, przy każdym koszt badania, liczba tur i opis. Wybranego badania nie można zmienić do jego ukończenia ([Spell Research](https://masterofmagic.fandom.com/wiki/Spell_Research), wersja nieokreślona).
+
+Bohater z Summon Hero nic nie kosztuje przy zatrudnieniu i nie wymaga chwały; można go odrzucić, ale mana przepada ([Summon Hero](https://masterofmagic.fandom.com/wiki/Summon_Hero), wersja nieokreślona).

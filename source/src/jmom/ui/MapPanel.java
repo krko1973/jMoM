@@ -25,6 +25,7 @@ import jmom.config.UnitType;
 import jmom.game.Game;
 import jmom.world.WorldMap.Pos;
 import jmom.ui.figure.Figures;
+import jmom.ui.figure.Medals;
 
 /** Duża mapa. Pokazuje tylko to, co gracz odkrył. */
 final class MapPanel extends JPanel {
@@ -313,6 +314,7 @@ final class MapPanel extends JPanel {
         UnitType type = inCity ? null : type(first);
         if (type != null) Figures.paintMap(d, type, banner, 0, 0, 40);
         else UnitIcon.paint(d, first, banner);
+        if (!inCity) Medals.paint(d, game.level(first), 0, 0, 40);
         if (here.size() > 1) {
             d.setFont(new Font(Font.SANS_SERIF, Font.BOLD, inCity ? 22 : 15));
             String n = String.valueOf(here.size());

@@ -11,7 +11,7 @@ final class Person {
 
     enum Dress { CLOTH, LEATHER, MAIL, PLATE, APRON, HIDE_ROBE, WHITE_ROBE, MAGE_ROBE, DARK_LEATHER, GREEN_CLOTH }
 
-    enum Hat { NONE, CAP, HELM, PLUMED, HORNED, HOOD, FEATHERS, MITRE, WIZARD, LEAVES, FEATHER_CAP, WINGED, RAM, CHAOS, ROMAN, WRAPPED, MASK, SHROUD, OPEN_PLUME, STEEL_CAP, BIRD, GREEK, HORNED_CAP, BANDS }
+    enum Hat { NONE, CAP, HELM, PLUMED, HORNED, HOOD, FEATHERS, MITRE, WIZARD, LEAVES, FEATHER_CAP, WINGED, RAM, CHAOS, ROMAN, WRAPPED, MASK, SHROUD, OPEN_PLUME, STEEL_CAP, BIRD, GREEK, HORNED_CAP, BANDS, BERET }
 
     private final Brush b;
     private final Gear gear;
@@ -516,8 +516,14 @@ final class Person {
         if (race == Race.ORC) {
             b.part(blob(-6, -6, 8, -8, 13, -4, 9, 3, 0, 3), skin);
             b.part(poly(-6, -12, -16, -19, -7, -6), skin);
-            b.dot(3, -12, 1.6, new Color(0xFFD34D));
-            b.dot(8, -12, 1.5, new Color(0xFFD34D));
+            Color eye = look.eyes == null ? new Color(0xFFD34D) : look.eyes;
+            b.dot(3, -12, 1.6, eye);
+            b.dot(8, -12, 1.5, eye);
+            if (look.has(Look.Mark.SNOUT)) {
+                b.part(blob(3.4, -9.6, 7, -12, 12, -10.4, 13.4, -6.4, 9, -4.2, 4.2, -5.4), light(skin, 0.15));
+                b.dot(7, -7.4, 1.1, INK);
+                b.dot(11, -7.8, 1.1, INK);
+            }
             b.line(dark(skin, 0.6), 1.8, 0, -15, 4.5, -13.6);
             b.line(dark(skin, 0.6), 1.8, 7, -13.6, 10, -15);
             b.line(dark(skin, 0.6), 1.2, 1, -2.6, 6, -1.8, 12, -3);
@@ -543,7 +549,7 @@ final class Person {
             default -> { }
         }
         marks();
-        if ((hat == Hat.NONE || hat == Hat.CAP && race == Race.HALFLING || hat == Hat.LEAVES) && look.style != Look.Hair.BALD && look.style != Look.Hair.PONYTAIL) hair();
+        if ((hat == Hat.NONE || hat == Hat.CAP && race == Race.HALFLING || hat == Hat.LEAVES || hat == Hat.BERET) && look.style != Look.Hair.BALD && look.style != Look.Hair.PONYTAIL) hair();
         if (look.has(Look.Mark.HEADBAND)) b.part(limb(-8, -15, 1.5, 10, -16.4, 1.5), look.hat == null ? b.banner : look.hat);
         if (look.has(Look.Mark.JEWEL)) {
             b.part(blob(4, -13, 0, -18, -6, -22, 2, -21, 4, -25, 6, -21, 13, -22, 8, -17), GOLD);
@@ -848,6 +854,11 @@ final class Person {
                 b.part(dome, STEEL);
                 b.part(blob(-10, -14, -4, -13, -5, -2, -10, 0, -13, -3), STEEL);
                 b.line(GOLD, 1.8, -9, -13.4, 1, -16, 10.5, -14.4);
+            }
+            case BERET -> {
+                b.part(blob(-9, -15, -15, -21, -9, -28, 3, -29, 12, -24, 12, -17, 2, -19), c);
+                b.part(limb(-9, -15.5, 1.3, 11, -17.4, 1.3), dark(c, 0.3));
+                b.dot(1, -29.4, 1.4, dark(c, 0.3));
             }
             case WRAPPED -> {
                 b.part(blob(-9, -9, -14, -2, -13, 7, -7, 1, -5, -10), c);

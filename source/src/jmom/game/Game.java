@@ -16,6 +16,7 @@ import jmom.city.CityReport;
 import jmom.city.Project;
 import jmom.city.Unit;
 import jmom.config.GameConfig;
+import jmom.config.Level;
 import jmom.config.Magic;
 import jmom.config.Plane;
 import jmom.config.Race;
@@ -243,6 +244,12 @@ public final class Game {
     public int manaIncome(int power) {
         int mana = share(power).mana();
         return wizard.has(Retort.MANA_FOCUSING) ? mana * 5 / 4 : mana;
+    }
+
+    /** Numer poziomu oddziału na liście poziomów, od 0. Doświadczenie daje najwyżej Elite, a Warlord dokłada jeden poziom. */
+    public int level(Unit u) {
+        long earned = config.levels.stream().mapToInt(Level::points).distinct().filter(p -> p <= u.experience).count() - 1;
+        return Math.min((int) earned + (wizard.has(Retort.WARLORD) ? 1 : 0), config.levels.size() - 1);
     }
 
     /** Podsumowanie imperium na najbliższą turę. */

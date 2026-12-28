@@ -17,7 +17,7 @@ Fazy 1–6 są automatyczne, faza 7 jest ręczna.
 | **3. Ruch czarodziejów AI** | Ruch wojsk, bitwy po zetknięciu z jednostkami gracza, potem rozmowy z graczem |
 | **4. Gospodarka** (gracz i AI) | Postęp budowy dróg (miejsce: propozycja Claude'a, `OPEN`). Osady rosną, stają się miastami albo wymierają. Potem miasta: ukończone budynki i jednostki, następna budowa według [scenariusza](scenariusze-miast.md) |
 | **5. Wojsko** | Leczenie i doświadczenie |
-| **6. Oferty** | Losowo zgłaszają się bohaterowie, najemnicy i kupcy; gracz tylko przyjmuje albo odrzuca ofertę |
+| **6. Oferty** | Losowo zgłaszają się bohaterowie, najemnicy i kupcy; gracz tylko przyjmuje albo odrzuca ofertę. Wydarzenia z faz 2 i 6 zbiera [okno wydarzeń](interfejs.md#okno-wydarzeń-na-początku-tury) |
 | **7. Część ręczna** | Decyzje gracza aż do „Next Turn” |
 
 Dlaczego tak:

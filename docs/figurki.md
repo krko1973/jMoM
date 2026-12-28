@@ -41,6 +41,10 @@ Bohaterowie:
 - [Najsilniejsi](figurki/bohaterowie-najsilniejsi.png) (11: Mystic X, bohaterowie od 40 chwały i Torin)
 - [Wszyscy razem](figurki/wszyscy-bohaterowie.png)
 
+[Portrety bohaterów](figurki/portrety.png): rysowane kodem (`Portraits`), do okna, w którym bohater zgłasza się do służby. Styl przyjęty przez użytkownika 2026-12-28 na czterech próbnych (Aerie, Torin, Warrax, Mystic X); resztę przyjął po obejrzeniu, z dwiema poprawkami: Fang to rycerz ze smokiem w tle, a Mystic X ma oczy turkusowe.
+
+Shin Bo jest niewidzialny, a zgłasza się osobiście. Użytkownik wybrał portret B: rozpływa się w dymie ([trzy wersje](figurki/portret-shin-bo.png)).
+
 [Niewidzialni](figurki/niewidzialni.png): ta sama jednostka bez niewidzialności i z nią.
 
 Po zmianie rysunków arkusze odświeża `source/figurki.sh`.
@@ -82,6 +86,8 @@ Do zrobienia razem z czarami (Fandom, wersja nieokreślona):
 
 ## Różnice względem opisów
 
+- Mystic X: opis mówi o zielonym blasku oczu; użytkownik pamięta turkusowe albo niebieskie i takie są.
+- Fang: opis mówi, że na portrecie sam zieje ogniem; u nas robi to jego Doom Drake.
 - Sprites mają strój z liści, a Nagas łuskowy gorset.
 - Minotaurs: opis mówi, że walczą pięściami, a dane dają im Large Shield. Mają tarczę i gołą pięść.
 - Settlers jadą wozem z koniem u każdej rasy; Draconian Settlers latają, więc ich wóz dostał skrzydło.
@@ -103,7 +109,7 @@ Dłonie z trzema palcami zostają, tak samo Beastmen podobni do krów i Gnolls p
 
 ## Jeszcze nie ma
 
-- Portretów bohaterów, pokazywanych razem z figurką, gdy bohater zgłasza się do służby.
+- Okna, w którym bohater zgłasza się do służby. Pokaże portret i figurkę.
 - Bohaterów w grze. Są tylko ich rysunki; dane, umiejętności i przychodzenie do gracza to następny krok.
 - Animacji. Figurki składają się z osobnych części (ręce, nogi, broń, skrzydła), więc da się je później poruszyć.
 - Pola walki w rzucie ukośnym; użytkownik przygotuje zrzuty z oryginału.

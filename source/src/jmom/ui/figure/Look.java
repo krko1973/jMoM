@@ -10,7 +10,7 @@ final class Look {
 
     enum Beard { NONE, STUBBLE, GOATEE, MUSTACHE, FULL, LONG }
 
-    enum Mark { EYE_PATCH, SCAR, THIRD_EYE, JEWEL, TATTOO, HEADBAND, EARRING, HALO, NECKLACE, BLACK_EYES }
+    enum Mark { EYE_PATCH, SCAR, THIRD_EYE, JEWEL, TATTOO, HEADBAND, EARRING, HALO, NECKLACE, BLACK_EYES, SNOUT }
 
     Color skin, hair, shirt, trousers, boots, cape, eyes, trim, hat, shield, metal;
     Hair style = Hair.SHORT;

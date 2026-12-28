@@ -367,6 +367,7 @@ final class DuelPanel extends JPanel {
 
         private void figures(java.awt.Graphics2D g, Fighter f, Color color, int x, int w, int h) {
             jmom.ui.figure.Figures.paintUnit(g, f.type, color, f.figures(), new java.awt.Rectangle(x, 1, w - 2, h), f == duel.defender);
+            if (!f.type.fantastic()) jmom.ui.figure.Medals.paint(g, config.levels.indexOf(f.level), x, 1, Math.min(w, h));
         }
     }
 }

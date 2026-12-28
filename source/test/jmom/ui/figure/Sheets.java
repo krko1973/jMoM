@@ -37,6 +37,13 @@ public final class Sheets {
         List<Model> all = java.util.stream.Stream.of(units, creatures, heroes).flatMap(List::stream).toList();
         List<String> errors = check(types, all);
         if (heroes.size() != 35) errors.add("bohaterów jest " + heroes.size() + " zamiast 35");
+        for (Model u : heroes) if (!Portraits.has(u.name())) errors.add(u.name() + ": brak portretu");
+        String[] medals = {"0", "1s", "2s", "3s", "1z", "2z", "3z", "1c", "2c"};
+        for (int i = 0; i < medals.length; i++) {
+            Color c = Medals.color(i);
+            String is = Medals.count(i) + (i == 0 ? "" : c == Medals.SILVER ? "s" : c == Medals.GOLD ? "z" : "c");
+            if (!is.equals(medals[i])) errors.add("medale poziomu " + i + ": " + is + " zamiast " + medals[i]);
+        }
         File folder = new File(args[0]);
         if (!folder.isDirectory() && !folder.mkdirs()) errors.add("nie można utworzyć " + folder);
         if (errors.isEmpty()) {
@@ -56,6 +63,7 @@ public final class Sheets {
                 pairs.add(u.faint(true));
             }
             sheet(folder, "Niewidzialni", pairs, false);
+            portraits(folder);
             all(folder, "wszystkie", units);
             all(folder, "wszystkie-stwory", creatures);
             all(folder, "wszyscy-bohaterowie", heroes);
@@ -139,6 +147,38 @@ public final class Sheets {
         boolean sea = u.swims();
         g.setPaint(new GradientPaint(0, (float) r.getY(), new Color(sea ? 0x3A6E9C : 0x5C7A44), 0, (float) r.getMaxY(), new Color(sea ? 0x28527C : 0x456036)));
         g.fill(r);
+    }
+
+    private static void portraits(File folder) throws IOException {
+        List<String> names = List.copyOf(Figures.heroes());
+        int columns = 7, w = 200, h = w * Portraits.H / Portraits.W;
+        BufferedImage image = new BufferedImage(16 + columns * (w + 16), 16 + 5 * (h + 42), BufferedImage.TYPE_INT_RGB);
+        Graphics2D g = open(image);
+        for (int i = 0; i < names.size(); i++) {
+            int x = 16 + i % columns * (w + 16), y = 16 + i / columns * (h + 42);
+            Portraits.paint(g, names.get(i), x, y, w);
+            frame(g, names.get(i), x, y, w, h);
+        }
+        g.dispose();
+        ImageIO.write(image, "png", new File(folder, "portrety.png"));
+        image = new BufferedImage(16 + 3 * 316, 420, BufferedImage.TYPE_INT_RGB);
+        g = open(image);
+        String[] versions = {"A: pokazał się", "B: rozpływa się w dymie", "C: obrys i oczy"};
+        for (int i = 0; i < 3; i++) {
+            Portraits.paintShinBo(g, i, 16 + i * 316, 16, 300);
+            frame(g, versions[i], 16 + i * 316, 16, 300, 300 * Portraits.H / Portraits.W);
+        }
+        g.dispose();
+        ImageIO.write(image, "png", new File(folder, "portret-shin-bo.png"));
+    }
+
+    private static void frame(Graphics2D g, String name, int x, int y, int w, int h) {
+        g.setColor(GOLD);
+        g.setStroke(new java.awt.BasicStroke(2.5f));
+        g.drawRect(x, y, w, h);
+        g.setColor(TEXT);
+        g.setFont(new Font("DejaVu Sans", Font.BOLD, 13));
+        g.drawString(name, x + (w - g.getFontMetrics().stringWidth(name)) / 2, y + h + 22);
     }
 
     private static void all(File folder, String file, List<Model> units) throws IOException {
