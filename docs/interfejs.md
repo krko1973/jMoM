@@ -259,7 +259,7 @@ Decyzję można odłożyć klawiszem Escape. Bohater czeka wtedy na liście „A
 
 ### Dziesiątki jako większe ikony
 
-**Status:** życzenie użytkownika (2026-12-28), jak w oryginale ([Town](https://masterofmagic.fandom.com/wiki/Town)). W oknie bohatera działa dla monet, w karcie miasta to [szkic do oceny](szkic-zasoby-miasta.png).
+**Status:** życzenie użytkownika (2026-12-28), jak w oryginale ([Town](https://masterofmagic.fandom.com/wiki/Town)). W oknie bohatera działa dla monet, w karcie miasta wygląd `ACCEPTED` (użytkownik, 2026-12-28) według [szkicu](szkic-zasoby-miasta.png), jeszcze niezakodowany.
 
 Pełna dziesiątka to jedna większa ikona: kopczyk monet, kowadło za młotki, snop za żywność, duży X za moc, księga za badania. Kowadło i duży X widać na zrzutach użytkownika; snop, kopczyk i księgę podał z pamięci. Przy ikonach zawsze stoi też liczba.
 

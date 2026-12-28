@@ -8,7 +8,7 @@ Zasady z [Hero](https://masterofmagic.fandom.com/wiki/Hero) i [Random Abilities]
 
 - Szansa na turę: (3% + chwała / 25) / N, najwyżej 10%. N to 1 bez bohaterów, 2 przy jednym lub dwóch, 3 przy trzech lub czterech, 4 przy pięciu. Szóstka to komplet. Famous podwaja szansę.
 - Trudność według [F-5](rozbieznosci.md). Żeby połowa z 1% na Normal nie zaokrągliła się do zera, kostka ma 1000 ścianek.
-- Przychodzi losowy bohater, dla którego gracz ma dość chwały i, jeśli trzeba, księgę Life albo Death. Torin nie przychodzi sam.
+- Przychodzi losowy bohater, dla którego gracz ma dość chwały i, jeśli trzeba, księgę Life albo Death. Torin nie przychodzi sam. Deth Stryke mimo imienia nie wymaga księgi, jak w oryginale (`ACCEPTED`, 2026-12-28).
 - Cena: 100 + 10 × wymagana chwała, za każdy poziom ponad pierwszy 25% więcej. Charismatic płaci połowę.
 - Odmowa daje bohaterowi poziom, najwyżej do Championa. Tak samo działa koniec tury bez odpowiedzi i brak złota. Oryginał o braku złota milczy; jMoM mówi, kto chciał przyjść, bo udany rzut i tak widać.
 - Umiejętności losują się raz, na początku gry.

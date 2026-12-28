@@ -1,6 +1,6 @@
 # Przedmioty: lista i grupy
 
-**Status:** propozycja podziału z 2026-12-28 na życzenie użytkownika, liczby `OPEN`. W grze jeszcze tego nie ma. Dane oryginału dotyczą wersji 1.31, źródła: [Treasure](https://masterofmagic.fandom.com/wiki/Treasure) z trzema listami przedmiotów, [Magical Item](https://masterofmagic.fandom.com/wiki/Magical_Item), [Item Crafting](https://masterofmagic.fandom.com/wiki/Item_Crafting), [Merchant](https://masterofmagic.fandom.com/wiki/Merchant), [Encounter Zone](https://masterofmagic.fandom.com/wiki/Encounter_Zone). Zasady nagród i inspekcji: [ruiny-i-nagrody.md](ruiny-i-nagrody.md).
+**Status:** podział na grupy, siłę i magię oraz siła strażników `ACCEPTED` na początek (użytkownik, 2026-12-28), do zmiany po testach. W grze jeszcze tego nie ma. Dane oryginału dotyczą wersji 1.31, źródła: [Treasure](https://masterofmagic.fandom.com/wiki/Treasure) z trzema listami przedmiotów, [Magical Item](https://masterofmagic.fandom.com/wiki/Magical_Item), [Item Crafting](https://masterofmagic.fandom.com/wiki/Item_Crafting), [Merchant](https://masterofmagic.fandom.com/wiki/Merchant), [Encounter Zone](https://masterofmagic.fandom.com/wiki/Encounter_Zone). Zasady nagród i inspekcji: [ruiny-i-nagrody.md](ruiny-i-nagrody.md).
 
 ## Ile ich jest
 

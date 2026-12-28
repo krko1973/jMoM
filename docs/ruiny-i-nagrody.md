@@ -1,6 +1,6 @@
 # Ruiny, węzły i nagrody
 
-**Status:** życzenie użytkownika z 2026-12-28. Inspekcja od razu pokazuje klasę i typ przedmiotu: `ACCEPTED` (2026-12-28). Pozostałe szczegóły `OPEN`. W grze jeszcze tego nie ma. Zasady oryginału dotyczą wersji 1.31, źródła: [Treasure](https://masterofmagic.fandom.com/wiki/Treasure), [Encounter Zone](https://masterofmagic.fandom.com/wiki/Encounter_Zone), [Item Crafting](https://masterofmagic.fandom.com/wiki/Item_Crafting), [Spell Charges](https://masterofmagic.fandom.com/wiki/Spell_Charges_(Item_Power)).
+**Status:** życzenie użytkownika z 2026-12-28. Inspekcja od razu pokazuje klasę i typ przedmiotu: `ACCEPTED` (2026-12-28). Podział przedmiotów i siła strażników: `ACCEPTED` na początek (2026-12-28). Pozostałe szczegóły `OPEN`. W grze jeszcze tego nie ma. Zasady oryginału dotyczą wersji 1.31, źródła: [Treasure](https://masterofmagic.fandom.com/wiki/Treasure), [Encounter Zone](https://masterofmagic.fandom.com/wiki/Encounter_Zone), [Item Crafting](https://masterofmagic.fandom.com/wiki/Item_Crafting), [Spell Charges](https://masterofmagic.fandom.com/wiki/Spell_Charges_(Item_Power)).
 
 ## Jak jest w oryginale
 
@@ -98,7 +98,7 @@ Dlatego klasa nagrody jest ważna: tarcza nie przyda się żadnemu magowi z drug
 - Im trudniejszy strażnik, tym mocniejszy przedmiot, np. w węźle Nature: niedźwiedzie, Earth Elementals, Great Wyrm.
 - Na początek trzy grupy bohaterów: wojownicy, magowie i łucznicy.
 
-Propozycja Claude'a, `OPEN`:
+Propozycja Claude'a; punkt 3 `ACCEPTED` na początek (2026-12-28), reszta `OPEN`:
 
 1. Wejście na pole pokazuje np. „Skeletons. W środku: broń biała, miecz, bez magii, do 900 many”. Potem to samo pokazuje Surveyor.
 2. Grupa, typ, magia i siła są ustalone przy tworzeniu świata. Konkretny przedmiot losuje się po wygranej, jak w 1.31.
