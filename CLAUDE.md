@@ -61,6 +61,7 @@ Gra w Javie z dopracowanym, profesjonalnie wyglądającym frontendem, odwzorowuj
 | Szansa na zgłoszenie bohatera: Intro × 2, Normal × ½, pozostałe poziomy bez zmian (`docs/rozbieznosci.md`, F-5) | ACCEPTED (2026-12-28) |
 | Bohater z Summon Hero i Summon Champion losowany, gdy czar się kończy; wczytanie gry losuje od nowa, jak w 1.31 (`docs/interfejs.md`) | ACCEPTED (2026-12-28) |
 | Bohater w oknie zgłoszenia ma własną historię i cel (`docs/bohaterowie.md`) | ACCEPTED (2026-12-28), teksty i wygląd OPEN |
+| Inspekcja ruin od razu pokazuje klasę i typ przedmiotu (`docs/ruiny-i-nagrody.md`) | ACCEPTED (2026-12-28), podział na grupy OPEN |
 | Dźwięki i teksty: własne, na wolnej licencji czy z oryginału | OPEN |
 
 Status `ACCEPTED` nadaje tylko użytkownik. Nie traktuj pozycji `OPEN` jako rozstrzygniętych.

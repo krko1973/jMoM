@@ -1,6 +1,6 @@
 # Ruiny, węzły i nagrody
 
-**Status:** życzenie użytkownika z 2026-12-28, szczegóły `OPEN`. W grze jeszcze tego nie ma. Zasady oryginału dotyczą wersji 1.31, źródła: [Treasure](https://masterofmagic.fandom.com/wiki/Treasure), [Encounter Zone](https://masterofmagic.fandom.com/wiki/Encounter_Zone), [Item Crafting](https://masterofmagic.fandom.com/wiki/Item_Crafting), [Spell Charges](https://masterofmagic.fandom.com/wiki/Spell_Charges_(Item_Power)).
+**Status:** życzenie użytkownika z 2026-12-28. Inspekcja od razu pokazuje klasę i typ przedmiotu: `ACCEPTED` (2026-12-28). Pozostałe szczegóły `OPEN`. W grze jeszcze tego nie ma. Zasady oryginału dotyczą wersji 1.31, źródła: [Treasure](https://masterofmagic.fandom.com/wiki/Treasure), [Encounter Zone](https://masterofmagic.fandom.com/wiki/Encounter_Zone), [Item Crafting](https://masterofmagic.fandom.com/wiki/Item_Crafting), [Spell Charges](https://masterofmagic.fandom.com/wiki/Spell_Charges_(Item_Power)).
 
 ## Jak jest w oryginale
 
@@ -31,7 +31,7 @@ Rodzaj nagrody jest ustalony od początku gry. Konkretny przedmiot, czar albo bo
 - Oryginał nie dzieli nagród na klasy (tarcza, broń, różdżka, ozdoba) i nie wiąże ich z siłą strażników.
 - Gra losuje wartość 400–3000 dla przedmiotu, ale przez błąd w 1.31 jej nie używa. Słabe ruiny mogą dać najdroższy przedmiot, a mocne najtańszy.
 - Łatka 1.40 to naprawia: przedmiot jest wart od połowy wylosowanej wartości do całej.
-- Gotowych przedmiotów jest 250: 91 może trafić się każdemu, 143 wymaga ksiąg, 16 sprzedaje tylko kupiec.
+- Gotowych przedmiotów jest 250: 91 może trafić się każdemu, 143 wymaga ksiąg, 14 sprzedaje tylko kupiec, a 2 z mocą Merging nie pojawiają się nigdy. Pełna lista: [przedmioty.md](przedmioty.md).
 
 Wartość gotowych przedmiotów, które mogą trafić się każdemu, w manie:
 
@@ -91,19 +91,16 @@ Dlatego klasa nagrody jest ważna: tarcza nie przyda się żadnemu magowi z drug
 
 ## Inspekcja w jMoM
 
-Życzenie użytkownika: inspekcja mówi nie tylko, kto pilnuje, ale też jaki rodzaj nagrody jest w środku, jaka to klasa przedmiotu i ile jest wart w manie potrzebnej do jego wykonania. Słabe ruiny dają słabe przedmioty, np. tylko pierścień, a mocniejsze tarczę albo miecz.
+Życzenia użytkownika z 2026-12-28:
+
+- Inspekcja od razu pokazuje strażników, klasę i typ przedmiotu oraz ile many kosztuje jego wykonanie. `ACCEPTED`.
+- Przedmiot częściej, ale nie zawsze, pochodzi z magii strażników: szkielety i zombie pilnują raczej broni białej Death, Sky Drake przedmiotów magicznych, Arch Angel przedmiotów Life. W miejscach czarodziejów częściej leżą rzeczy dla magów.
+- Im trudniejszy strażnik, tym mocniejszy przedmiot, np. w węźle Nature: niedźwiedzie, Earth Elementals, Great Wyrm.
+- Na początek trzy grupy bohaterów: wojownicy, magowie i łucznicy.
 
 Propozycja Claude'a, `OPEN`:
 
-1. Wejście na pole pokazuje strażników i nagrodę, np. „Szkielety. W środku: tarcza, wartość 600–1200 many”. Potem to samo pokazuje Surveyor.
-2. Klasa i wartość są ustalone przy tworzeniu świata. Konkretny przedmiot losuje się po wygranej, jak w 1.31.
-3. Wartość działa jak w 1.40: od połowy wylosowanej do całej. Dzięki temu siła strażników naprawdę wpływa na nagrodę.
-4. Poziomy przedmiotów według wartości:
-
-| Poziom | Wartość | Klasy |
-|---|---|---|
-| 1 | do 500 | ozdoba, tarcza, kolczuga, prosta broń |
-| 2 | 500–1500 | wszystkie |
-| 3 | ponad 1500 | wszystkie, także z ładunkami czarów |
-
-Pytanie do użytkownika: czy inspekcja ma od razu mówić wszystko, czy klasę i wartość dopiero po spełnieniu warunku, np. gdy w grupie jest bohater z Sage albo Scouting.
+1. Wejście na pole pokazuje np. „Skeletons. W środku: broń biała, miecz, bez magii, do 900 many”. Potem to samo pokazuje Surveyor.
+2. Grupa, typ, magia i siła są ustalone przy tworzeniu świata. Konkretny przedmiot losuje się po wygranej, jak w 1.31.
+3. Siłę wyznacza główny strażnik, a grupę i magię losowanie z wagami. Progi, wagi i wynik próby: [przedmioty.md](przedmioty.md).
+4. Kto pilnuje jaskiń, lochów, opuszczonych twierdz i legowisk: w 1.31 przez błąd zawsze Nature. Łatka 1.40 daje po połowie Chaos i Nature, 1.52: 40% Chaos, 40% Death, 20% Nature. Do wyboru.

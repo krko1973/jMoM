@@ -416,3 +416,14 @@ Grupy bohaterów, przyrost statystyk i historie: [bohaterowie.md](bohaterowie.md
 - Bohatera z Summon Hero i Summon Champion gra losuje, gdy czar się kończy, a nie przy jego rzucaniu: `ACCEPTED` (użytkownik, 2026-12-28).
 - Wynika z tego, że po wczytaniu gry sprzed końca czaru losowanie odbywa się od nowa, jak w 1.31. Tak samo łup po wygranej walce: przedmiot, czar albo jeniec może być inny, ale rodzaj nagrody zostaje ten sam ([Treasure](https://masterofmagic.fandom.com/wiki/Treasure), [Encounter Zone](https://masterofmagic.fandom.com/wiki/Encounter_Zone)). Użytkownik grał w ten sposób i świadomie nazywa to oszukiwaniem.
 - Przedmioty, na które użytkownik polował (+6 obrony, +4 ruchu, +6 odporności): [Disc of Advancement](https://masterofmagic.fandom.com/wiki/Shield), [The Holy Shield](https://masterofmagic.fandom.com/wiki/Shield) z Righteousness i [Suit of Power](https://masterofmagic.fandom.com/wiki/Platemail) z Endurance. Supreme Shield of Death ma Invulnerability i Wraithform, ale bez premii do odporności.
+
+## Encyklopedia gry (użytkownik, 2026-12-28, do zrobienia później)
+
+Życzenie użytkownika: mała „Wikipedia” w grze, otwierana przyciskiem po prawej stronie górnej belki, obok symulacji pojedynku.
+
+- Tematy na liście rozwijanej. Na początek przedmioty.
+- Przedmioty stałe jako prosta przewijana lista, od razu podzielona na grupy.
+- Osobno przedmioty, które może przynieść tylko kupiec, z ceną.
+- Kolejność według rosnącego kosztu. Bez filtrów.
+
+Dane są w [przedmioty.md](przedmioty.md). Wygląd okna `OPEN`: najpierw szkic.
