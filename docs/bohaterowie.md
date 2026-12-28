@@ -1,6 +1,20 @@
 # Bohaterowie: grupy, przyrost i historie
 
-**Status:** pomysł historii w oknie zgłoszenia pochodzi od użytkownika (2026-12-28). Teksty to propozycja Claude'a, `OPEN`. W grze jeszcze ich nie ma.
+**Status:** pomysł historii w oknie zgłoszenia pochodzi od użytkownika (2026-12-28). Historie i zgłoszenia działają w grze od 2026-12-28 na polecenie użytkownika. Same teksty to propozycja Claude'a, `OPEN`; można je zmieniać w `source/konfiguracja/bohaterowie.ini`.
+
+## Zgłoszenia w grze
+
+Zasady z [Hero](https://masterofmagic.fandom.com/wiki/Hero) i [Random Abilities](https://masterofmagic.fandom.com/wiki/Random_Abilities), wzorzec 1.31. Liczby są w `zasady.ini`, sekcja `[bohaterowie]`.
+
+- Szansa na turę: (3% + chwała / 25) / N, najwyżej 10%. N to 1 bez bohaterów, 2 przy jednym lub dwóch, 3 przy trzech lub czterech, 4 przy pięciu. Szóstka to komplet. Famous podwaja szansę.
+- Trudność według [F-5](rozbieznosci.md). Żeby połowa z 1% na Normal nie zaokrągliła się do zera, kostka ma 1000 ścianek.
+- Przychodzi losowy bohater, dla którego gracz ma dość chwały i, jeśli trzeba, księgę Life albo Death. Torin nie przychodzi sam.
+- Cena: 100 + 10 × wymagana chwała, za każdy poziom ponad pierwszy 25% więcej. Charismatic płaci połowę.
+- Odmowa daje bohaterowi poziom, najwyżej do Championa. Tak samo działa koniec tury bez odpowiedzi i brak złota. Oryginał o braku złota milczy; jMoM mówi, kto chciał przyjść, bo udany rzut i tak widać.
+- Umiejętności losują się raz, na początku gry.
+- Bohater staje w stolicy. Nie je żywności. Bez żołdu odchodzi i może wrócić z tym samym doświadczeniem.
+- Działają: Noble, Sage, Legendary, Armsmaster, zasięg widzenia i zmniejszanie utrzymania przez chwałę. Reszta czeka na walkę, czary i drogi. Ruch na razie jak u wszystkich: jedno pole.
+- W pliku są też czary, których Morgana, Elana, Ravashack i Torin przez błędy nie dostawali w 1.31.
 
 ## Skąd są dane
 

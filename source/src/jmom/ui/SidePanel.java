@@ -176,10 +176,17 @@ final class SidePanel extends JPanel {
     private void checklist(int waiting) {
         List<City> cities = game.playerCities(), idle = game.idleCities();
         int food = game.budget().food();
-        int left = (waiting > 0 ? 1 : 0) + (idle.isEmpty() ? 0 : 1) + (food < 0 ? 1 : 0);
+        int left = (waiting > 0 ? 1 : 0) + (idle.isEmpty() ? 0 : 1) + (food < 0 ? 1 : 0) + (game.offer == null ? 0 : 1);
 
         JPanel list = column();
         events(list);
+        if (game.offer != null) {
+            list.add(point("Bohater", "czeka na odpowiedź", false));
+            JButton guest = row(game.offer.type.name(), "zobacz", false, screen::openOffer);
+            guest.setToolTipText("Bez odpowiedzi odejdzie z końcem tury");
+            list.add(guest);
+            list.add(Box.createVerticalStrut(4));
+        }
         list.add(point("Oddziały", waiting == 0 ? "wszystkie z rozkazem" : waiting + " bez rozkazu", waiting == 0));
         list.add(point("Miasta", idle.isEmpty() ? "sprawdzone" : idle.size() + " nic nie buduje", idle.isEmpty()));
         for (City c : idle.stream().limit(MAX_CITIES).toList()) {

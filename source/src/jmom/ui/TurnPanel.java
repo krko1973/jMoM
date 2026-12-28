@@ -29,7 +29,7 @@ final class TurnPanel extends JPanel {
     private JScrollPane scroll;
 
     /** height: ile miejsca jest teraz na całe okno razem z ramką; zmienia się razem z oknem gry. */
-    TurnPanel(Game game, Set<City> seen, boolean rolls, IntSupplier height, Consumer<City> open, Consumer<Boolean> showRolls, Runnable toMap) {
+    TurnPanel(Game game, Set<City> seen, boolean rolls, IntSupplier height, Consumer<City> open, Consumer<Boolean> showRolls, Runnable openOffer, Runnable toMap) {
         super(new BorderLayout(0, 14));
         setName("początek tury");
         List<CityList.Item> items = items(game, seen, rolls);
@@ -37,12 +37,20 @@ final class TurnPanel extends JPanel {
 
         JPanel head = new JPanel(new BorderLayout());
         head.add(Theme.label("Początek tury " + game.turn, Theme.TITLE.deriveFont(26f), Theme.TEXT), BorderLayout.WEST);
-        head.add(Theme.label(waiting == 0 ? "Żadne miasto nie czeka na decyzję" : "Miasta bez planu budowy: " + waiting, Theme.BOLD,
-                waiting == 0 ? Theme.MUTED : Theme.GOLD), BorderLayout.EAST);
+        String cities = waiting == 0 ? "Żadne miasto nie czeka na decyzję" : "Miasta bez planu budowy: " + waiting;
+        head.add(Theme.label(game.offer == null ? cities : waiting == 0 ? "Czeka bohater" : "Czeka bohater. " + cities, Theme.BOLD,
+                waiting == 0 && game.offer == null ? Theme.MUTED : Theme.GOLD), BorderLayout.EAST);
         add(head, BorderLayout.NORTH);
 
         JPanel body = new JPanel();
         body.setLayout(new BoxLayout(body, BoxLayout.Y_AXIS));
+        GuestCard guest = GuestCard.of(game, rolls, openOffer);
+        if (guest != null) {
+            body.add(Theme.label("Goście", Theme.TITLE.deriveFont(18f), Theme.GOLD));
+            body.add(Box.createVerticalStrut(8));
+            body.add(Theme.left(guest));
+            body.add(Box.createVerticalStrut(12));
+        }
         List<Game.News> general = game.news.stream().filter(n -> n.city() == null).toList();
         if (!general.isEmpty()) {
             JPanel lines = new JPanel();
@@ -57,7 +65,7 @@ final class TurnPanel extends JPanel {
             body.add(Theme.label("W tej turze w miastach nic się nie wydarzyło.", Theme.BODY, Theme.MUTED));
         } else {
             CityList list = new CityList(game, items, open);
-            int above = general.isEmpty() ? 0 : body.getPreferredSize().height - 34;
+            int above = general.isEmpty() && guest == null ? 0 : body.getPreferredSize().height - 34;
             scroll = new JScrollPane(list, JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED, JScrollPane.HORIZONTAL_SCROLLBAR_NEVER) {
                 private static final long serialVersionUID = 1L;
 
@@ -102,7 +110,7 @@ final class TurnPanel extends JPanel {
 
     /** Czy jest co pokazać na początku tury. */
     static boolean needed(Game game, boolean rolls) {
-        return !game.news.isEmpty() || !items(game, Set.of(), rolls).isEmpty();
+        return game.offer != null || !game.news.isEmpty() || !items(game, Set.of(), rolls).isEmpty();
     }
 
     /** Najpierw miasta bez planu, potem te z wydarzeniami, na końcu osady. Osada bez zmian jest na liście tylko razem z rzutami. */

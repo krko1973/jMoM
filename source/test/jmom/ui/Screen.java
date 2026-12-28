@@ -221,6 +221,10 @@ final class Screen {
         Graphics2D g = image.createGraphics();
         shell.printAll(g);
         g.dispose();
+        save(name, image);
+    }
+
+    void save(String name, BufferedImage image) throws IOException {
         ImageIO.write(image, "png", new File(folder, name + ".png"));
     }
 

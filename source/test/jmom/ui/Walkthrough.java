@@ -12,6 +12,7 @@ import javax.swing.JEditorPane;
 import javax.swing.JLabel;
 import javax.swing.JTable;
 import jmom.city.City;
+import jmom.city.Hero;
 import jmom.city.Project;
 import jmom.city.Unit;
 import jmom.config.Plane;
@@ -31,7 +32,11 @@ public final class Walkthrough {
     }
 
     public static void main(String[] args) {
-        Screen.run(() -> test(args[0]));
+        // Symulacja pojedynku trwa długo i nie zależy od reszty, więc testy.sh uruchamia ją osobno.
+        Screen.run(() -> {
+            if (args.length > 1) duelOnly(args[0]);
+            else test(args[0]);
+        });
     }
 
     private static void test(String folder) throws Exception {
@@ -40,7 +45,6 @@ public final class Walkthrough {
         w.newGameArcanus();
         w.menu();
         w.openingCity();
-        w.duel();
         w.orders();
         w.rightButton();
         w.missingFood();
@@ -50,8 +54,17 @@ public final class Walkthrough {
         w.wholeMap();
         w.outpost();
         w.turnReport();
+        w.heroes();
         w.exit();
         Screen.finish("Przejście przez grę");
+    }
+
+    private static void duelOnly(String folder) throws Exception {
+        Walkthrough w = new Walkthrough(new Screen(folder));
+        w.s.press("Nowa gra", "Dalej", "Jafar", "Dalej", "High Men", "Rozpocznij grę");
+        w.g = w.s.game();
+        w.duel();
+        Screen.finish("Symulacja pojedynku");
     }
 
     private void newGameMyrror() throws Exception {
@@ -226,7 +239,7 @@ public final class Walkthrough {
     private void rightButton() {
         Unit u = g.units.get(0);
         for (int i = 0; i < 3 && u.pos.equals(capital.pos); i++) {
-            s.press("Next Turn");
+            nextTurn("Mimo to zakończ turę");
             s.closeMessages();
         }
         u.moved = false;
@@ -304,8 +317,7 @@ public final class Walkthrough {
                 s.leftClick(unknown.get());
             }
             s.closeMessages();
-            s.press("Next Turn");
-            if (s.shows("Mimo to zakończ turę")) s.press("Zbilansuj żywność");
+            nextTurn("Zbilansuj żywność");
             if (turn == 25) {
                 s.closeMessages();
                 s.picture("10-odkrywanie");
@@ -361,8 +373,7 @@ public final class Walkthrough {
         s.hover(site);
         s.picture("13c-osada");
         for (int i = 0; i < 2; i++) {
-            s.press("Next Turn");
-            if (s.shows("Mimo to zakończ turę")) s.press("Mimo to zakończ turę");
+            nextTurn("Mimo to zakończ turę");
             s.closeMessages();
         }
         s.picture("13d-osada-po-dwoch-turach");
@@ -385,8 +396,7 @@ public final class Walkthrough {
         capital.project = Project.HOUSING;
         g.gold = 5000;
         s.refresh();
-        s.press("Next Turn");
-        if (s.shows("Mimo to zakończ turę")) s.press("Mimo to zakończ turę");
+        nextTurn("Mimo to zakończ turę");
         String card = "Kafelek " + capital.name;
         Screen.check("okno początku tury z miastem bez planu", s.shows("Do mapy") && s.shows(card));
         s.picture("14a-poczatek-tury");
@@ -413,6 +423,84 @@ public final class Walkthrough {
         s.gameScreen().getActionMap().get("chancellor").actionPerformed(null);
         Screen.check("F6 pokazuje okno jeszcze raz", s.shows("Do mapy"));
         s.press("Do mapy");
+    }
+
+    /** Zgłoszenie bohatera: kafelek, okno, Escape, brak złota, zatrudnienie i odmowa. */
+    private void heroes() throws Exception {
+        for (Unit u : List.copyOf(g.hired())) remove(u);
+        s.closeMessages();
+        g.gold = 340;
+        g.offer = hero("Serena");
+        s.refresh();
+        s.picture("15a-bohater-prawy-panel");
+        s.gameScreen().getActionMap().get("chancellor").actionPerformed(null);
+        String card = "Gość Serena the Healer";
+        Screen.check("bohater jest w oknie początku tury", s.shows(card) && s.enabled(card));
+        s.picture("15b-bohater-na-liscie");
+        s.press(card);
+        s.picture("15c-bohater-okno");
+        s.picture("15d-bohater-male-okno", Shell.MIN);
+        var box = s.named(HeroPanel.class, "zgłoszenie bohatera");
+        Screen.check("okno bohatera mieści się w najmniejszym oknie: " + box.getWidth() + "x" + box.getHeight(),
+                box.getHeight() <= Shell.MIN.height && box.getWidth() <= Shell.MIN.width && box.getHeight() == box.getPreferredSize().height);
+        s.escape();
+        Screen.check("Escape odkłada decyzję i wraca do listy", s.shows("Do mapy") && g.offer != null);
+        s.press("Do mapy", "Next Turn");
+        Screen.check("koniec tury pyta o bohatera", s.shows("Zobacz bohatera") && s.shows("Odmów i zakończ turę"));
+        s.press("Zobacz bohatera", "Zatrudnij");
+        Unit serena = g.hired().get(0);
+        Screen.check("zatrudniona stoi w stolicy i jest zaznaczona", serena.pos.equals(capital.pos) && s.chosen().equals(Set.of(serena)) && g.offer == null);
+        s.picture("15e-bohater-w-sluzbie");
+        serena.pos = g.map.positions().stream().filter(p -> p.distance(capital.pos) == 1 && !g.guarded(p) && g.path(capital.pos, p) != null).findFirst().orElseThrow();
+        capital.garrison.remove(serena);
+        serena.experience = 130;
+        s.refresh();
+        s.picture("15f-bohater-na-mapie");
+        g.gold = 90;
+        g.offer = hero("Gunther");
+        s.refresh();
+        s.press("Gunther the Barbarian");
+        Screen.check("bez złota nie można zatrudnić", !s.enabled("Zatrudnij") && s.enabled("Odmów"));
+        s.picture("15g-bohater-za-drogi");
+        s.press("Odmów");
+        Screen.check("po odmowie nikt nie czeka", g.offer == null && !s.shows("Gunther the Barbarian"));
+        g.gold = 9000;
+        int most = 0, place = 0, w = HeroPanel.W / 2, h2 = HeroPanel.H / 2;
+        var sheet = new java.awt.image.BufferedImage(5 * w, 7 * h2, java.awt.image.BufferedImage.TYPE_INT_RGB);
+        var paper = sheet.createGraphics();
+        paper.setRenderingHint(java.awt.RenderingHints.KEY_INTERPOLATION, java.awt.RenderingHints.VALUE_INTERPOLATION_BICUBIC);
+        for (Hero h : g.heroes) {
+            if (h.state != Hero.State.WOLNY) continue;
+            g.offer = h;
+            for (var line : HeroTexts.lines(g, h)) {
+                if (!jmom.ui.figure.HeroIcons.has(line.icon()) || line.text().isEmpty()) Screen.check(h.type.name() + ": brak ikony albo opisu " + line.name(), false);
+            }
+            var pen = new java.awt.image.BufferedImage(1, 1, 1).createGraphics();
+            if (HeroPanel.wrap(pen, h.type.story(), HeroPanel.STORY, HeroPanel.STORY_WIDTH).size() > 3) Screen.check(h.type.name() + ": historia nie mieści się w trzech wierszach", false);
+            most = Math.max(most, HeroTexts.lines(g, h).size());
+            HeroPanel panel = new HeroPanel(g, () -> Shell.MAX, () -> { }, () -> { });
+            panel.setSize(panel.getPreferredSize());
+            panel.doLayout();
+            var one = new java.awt.image.BufferedImage(HeroPanel.W, HeroPanel.H, java.awt.image.BufferedImage.TYPE_INT_RGB);
+            panel.printAll(one.createGraphics());
+            paper.drawImage(one, place % 5 * w, place / 5 * h2, w, h2, null);
+            place++;
+        }
+        s.save("15h-wszyscy-bohaterowie", sheet);
+        g.offer = null;
+        Screen.check("okno dla każdego bohatera, najwięcej umiejętności: " + most, most >= 7);
+        s.refresh();
+    }
+
+    private Hero hero(String name) {
+        return g.heroes.stream().filter(h -> h.type.shortName().equals(name)).findFirst().orElseThrow();
+    }
+
+    /** Kończy turę. Bohatera, który przyszedł po drodze, odprawia. hungry: co nacisnąć, gdy brakuje żywności. */
+    private void nextTurn(String hungry) {
+        s.press("Next Turn");
+        if (s.shows("Odmów i zakończ turę")) s.press("Odmów i zakończ turę");
+        if (s.shows("Mimo to zakończ turę")) s.press(hungry);
     }
 
     private void exit() {

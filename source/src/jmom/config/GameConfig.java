@@ -37,6 +37,10 @@ public final class GameConfig {
 
     public record ArmyRules(int experiencePerTurn, int battleTurnLimit, int detourLimit) {}
 
+    /** Zgłoszenia bohaterów. difficulty: trudność → mnożnik szansy w procentach. */
+    public record HeroRules(int limit, int baseChance, int famePerPercent, int maxChance, Map<String, Integer> difficulty, int baseFee, int feePerFame,
+                            int feePerLevel, int nobleGold, int famousFame) {}
+
     public record SightRules(int unit, int city, int oracle) {}
 
     public record WorldRules(int width, int height, int margin, Map<String, Integer> landPercent, int upliftPercent, int deserts, int swamps, int regionSteps,
@@ -73,6 +77,10 @@ public final class GameConfig {
     public final Map<String, UnitType> units = new LinkedHashMap<>();
     /** Poziomy doświadczenia od najniższego. */
     public final List<Level> levels = new ArrayList<>();
+    /** Poziomy bohaterów od najniższego, Hero. */
+    public final List<Level> heroLevels = new ArrayList<>();
+    public final Map<String, HeroType> heroes = new LinkedHashMap<>();
+    public final HeroRules hero;
     public final CombatRules combat;
 
     public static GameConfig load(Path dir) {
@@ -240,26 +248,26 @@ public final class GameConfig {
         s = f.section("wojsko");
         army = new ArmyRules(s.integer("doswiadczenie_na_ture", 0, 100), s.integer("walka_limit_tur", 1, 1000),
                 s.integer("objazd_bez_pytania", 0, 1000));
+        s = f.section("bohaterowie");
+        Map<String, Integer> factors = new LinkedHashMap<>();
+        for (var w : s.weighted("trudnosc", 0, 1000)) factors.put(w.name(), w.value());
+        hero = new HeroRules(s.integer("najwiecej", 0, 35), s.integer("szansa_podstawowa", 0, 100), s.integer("chwala_na_procent", 1, 1000),
+                s.integer("szansa_najwyzsza", 0, 100), factors, s.integer("koszt_podstawowy", 0, 30000), s.integer("koszt_za_chwale", 0, 1000),
+                s.integer("koszt_za_poziom", 0, 1000), s.integer("noble_zloto", 0, 1000), s.integer("chwala_famous", 0, 1000));
         showRolls = f.section("okno_tury").yesNo("pokaz_rzuty");
         f.rejectUnknownKeys();
 
         combat = readCombat(IniFile.read(dir.resolve("walka.ini")));
         readUnits(IniFile.read(dir.resolve("jednostki.ini")), false);
         readUnits(IniFile.read(dir.resolve("stwory.ini")), true);
+        readHeroes(IniFile.read(dir.resolve("bohaterowie.ini")));
     }
 
     private CombatRules readCombat(IniFile f) {
-        var levelTable = f.section("poziomy");
-        for (String name : levelTable.keys()) {
-            Map<String, Integer> v = new LinkedHashMap<>();
-            for (var w : levelTable.weighted(name, 0, 100000)) v.put(w.name(), w.value());
-            if (!v.keySet().equals(Set.of("punkty", "atak", "trafienie", "obrona", "odpornosc", "zycie"))) {
-                throw levelTable.error(name, "potrzebne są: punkty, atak, trafienie, obrona, odpornosc, zycie");
-            }
-            if (v.get("trafienie") % 10 != 0) throw levelTable.error(name, "trafienie musi być wielokrotnością 10");
-            levels.add(new Level(name, v.get("punkty"), v.get("atak"), v.get("trafienie"), v.get("obrona"), v.get("odpornosc"), v.get("zycie")));
-        }
-        if (levels.stream().noneMatch(l -> l.name().equals(UnitType.REGULAR))) throw levelTable.error(UnitType.REGULAR, "brakuje tego poziomu");
+        levels.addAll(readLevels(f.section("poziomy")));
+        heroLevels.addAll(readLevels(f.section("poziomy_bohaterow")));
+        if (levels.stream().noneMatch(l -> l.name().equals(UnitType.REGULAR))) throw f.section("poziomy").error(UnitType.REGULAR, "brakuje tego poziomu");
+        if (heroLevels.stream().noneMatch(l -> l.name().equals(Level.CHAMPION))) throw f.section("poziomy_bohaterow").error(Level.CHAMPION, "brakuje tego poziomu");
         var dice = f.section("kosci");
         var range = f.section("odleglosc");
         var a = f.section("cechy");
@@ -273,6 +281,23 @@ public final class GameConfig {
                 a.integer("healing_spell", 0, 1000), duel.integer("odstep", 1, 20), first.equals("atakujacy"), duel.yesNo("obronca_atakuje_wrecz"), army.battleTurnLimit);
         f.rejectUnknownKeys();
         return rules;
+    }
+
+    private static List<Level> readLevels(IniFile.Section s) {
+        List<Level> out = new ArrayList<>();
+        for (String name : s.keys()) {
+            Map<String, Integer> v = new LinkedHashMap<>();
+            for (var w : s.weighted(name, 0, 100000)) v.put(w.name(), w.value());
+            if (!v.keySet().equals(Set.of("punkty", "atak", "trafienie", "obrona", "odpornosc", "zycie"))) {
+                throw s.error(name, "potrzebne są: punkty, atak, trafienie, obrona, odpornosc, zycie");
+            }
+            if (v.get("trafienie") % 10 != 0) throw s.error(name, "trafienie musi być wielokrotnością 10");
+            if (out.isEmpty() ? v.get("punkty") != 0 : v.get("punkty") < out.get(out.size() - 1).points()) {
+                throw s.error(name, "punkty muszą zaczynać się od 0 i nie mogą maleć");
+            }
+            out.add(new Level(name, v.get("punkty"), v.get("atak"), v.get("trafienie"), v.get("obrona"), v.get("odpornosc"), v.get("zycie")));
+        }
+        return out;
     }
 
     private static int tens(IniFile.Section s, String key) {
@@ -289,20 +314,14 @@ public final class GameConfig {
             Set<UnitType.Movement> movement = EnumSet.noneOf(UnitType.Movement.class);
             s.text("porusza");
             for (String m : s.list("porusza")) {
-                UnitType.Movement found = null;
-                for (var x : UnitType.Movement.values()) if (x.label.equals(m)) found = x;
-                if (found == null) throw s.error("porusza", "dozwolone wartości to ziemia, woda i powietrze, a jest „" + m + "”");
-                movement.add(found);
+                UnitType.Movement move = null;
+                for (var x : UnitType.Movement.values()) if (x.label.equals(m)) move = x;
+                if (move == null) throw s.error("porusza", "dozwolone wartości to ziemia, woda i powietrze, a jest „" + m + "”");
+                movement.add(move);
             }
-            UnitType.Shot shot = null;
-            int ranged = 0;
-            var shots = s.weighted("dystans", 1, 100);
-            if (shots.size() > 1) throw s.error("dystans", "dozwolony jest jeden rodzaj strzału");
-            if (!shots.isEmpty()) {
-                for (var x : UnitType.Shot.values()) if (x.label.equals(shots.get(0).name())) shot = x;
-                if (shot == null) throw s.error("dystans", "dozwolone wartości to łuk, proca, głaz i magia");
-                ranged = shots.get(0).value();
-            }
+            var found = shot(s);
+            UnitType.Shot shot = found == null ? null : found.kind();
+            int ranged = found == null ? 0 : found.strength();
             int hit = s.integer("trafienie", 0, 100, 0);
             if (hit % 10 != 0) throw s.error("trafienie", "wartość musi być wielokrotnością 10");
             boolean regular = s.has("od_poziomu");
@@ -315,6 +334,52 @@ public final class GameConfig {
             if (units.put(u.name(), u) != null) throw new ConfigException("jednostka [" + u.name() + "] jest w obu plikach: jednostki.ini i stwory.ini");
         }
         f.rejectUnknownKeys();
+    }
+
+    private void readHeroes(IniFile f) {
+        for (var s : f.sections()) {
+            if (!s.name().contains(" the ")) throw new ConfigException("bohaterowie.ini: [" + s.name() + "] nie ma postaci „Imię the Przydomek”");
+            Map<HeroSkill, Integer> skills = new EnumMap<>(HeroSkill.class);
+            for (String text : s.list("umiejetnosci")) {
+                boolean strong = text.endsWith("*");
+                HeroSkill skill = HeroSkill.byLabel(strong ? text.substring(0, text.length() - 1) : text);
+                if (skill == null) throw s.error("umiejetnosci", "nieznana umiejętność „" + text + "”");
+                if (strong && skill.limit != 2) throw s.error("umiejetnosci", skill.label + " nie ma wersji z gwiazdką");
+                if (skills.put(skill, strong ? 2 : 1) != null) throw s.error("umiejetnosci", "„" + skill.label + "” występuje drugi raz");
+            }
+            int picks = s.integer("losowane", 0, 10, 0);
+            HeroSkill.Pool pool = null;
+            if (picks > 0) {
+                for (var p : HeroSkill.Pool.values()) if (p.label.equals(s.text("lista"))) pool = p;
+                if (pool == null) throw s.error("lista", "dozwolone wartości to Any, Fighter i Mage");
+            }
+            HeroType.Weapon weapon = null;
+            for (var w : HeroType.Weapon.values()) if (w.label.equals(s.text("bron"))) weapon = w;
+            if (weapon == null) throw s.error("bron", "dozwolone wartości to biała, łuk, różdżka, biała lub różdżka");
+            Magic book = null;
+            if (s.has("ksiega")) {
+                for (Magic m : Magic.values()) if (m.label.equals(s.text("ksiega"))) book = m;
+                if (book == null) throw s.error("ksiega", "nieznana magia „" + s.text("ksiega") + "”");
+            }
+            var shot = shot(s);
+            heroes.put(s.name(), new HeroType(s.name(), s.integer("chwala", 0, 10000), !s.has("zglasza_sie") || s.yesNo("zglasza_sie"),
+                    s.integer("utrzymanie", 0, 1000), s.integer("ruch", 1, 20), s.integer("atak", 0, 200), shot == null ? null : shot.kind(),
+                    shot == null ? 0 : shot.strength(), s.integer("obrona", 0, 200), s.integer("odpornosc", 0, 100), s.integer("zycie", 1, 1000), weapon,
+                    s.number("mana", 0, 1000, 0), abilities(s), skills, picks, pool, book, s.integer("wzrok", 1, 10, sight.unit),
+                    s.list("czary"), s.text("historia"), s.text("cel")));
+        }
+        f.rejectUnknownKeys();
+    }
+
+    private record ShotValue(UnitType.Shot kind, int strength) {}
+
+    /** Wpis „dystans”; null, gdy go nie ma. */
+    private static ShotValue shot(IniFile.Section s) {
+        var shots = s.weighted("dystans", 1, 100);
+        if (shots.isEmpty()) return null;
+        if (shots.size() > 1) throw s.error("dystans", "dozwolony jest jeden rodzaj strzału");
+        for (var x : UnitType.Shot.values()) if (x.label.equals(shots.get(0).name())) return new ShotValue(x, shots.get(0).value());
+        throw s.error("dystans", "dozwolone wartości to łuk, proca, głaz i magia");
     }
 
     private static Map<Ability, Integer> abilities(IniFile.Section s) {

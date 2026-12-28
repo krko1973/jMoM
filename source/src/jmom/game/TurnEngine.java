@@ -4,13 +4,18 @@ import java.util.ArrayList;
 import java.util.List;
 import jmom.city.City;
 import jmom.city.CityReport;
+import jmom.city.Hero;
 import jmom.city.Project;
 import jmom.city.Unit;
 import jmom.config.GameConfig;
+import jmom.config.HeroSkill;
 import jmom.game.Game.NewsKind;
 
 /** Przejście między turami: fazy z tura.ini, jedna po drugiej. Każdy krok trafia do dziennika. */
 public final class TurnEngine {
+    /** Miejsce rzutów na wizytę bohatera w dzienniku. */
+    public static final String VISIT = "Bohater";
+
     private final Game g;
     private final GameConfig config;
 
@@ -20,6 +25,8 @@ public final class TurnEngine {
     }
 
     public void run() {
+        // Kto nie doczekał się odpowiedzi do końca tury, odchodzi jak po odmowie.
+        g.refuse();
         g.turn++;
         g.messages.clear();
         g.news.clear();
@@ -35,7 +42,10 @@ public final class TurnEngine {
                 case RUCH_AI -> g.journal.step("", "Pominięta: na samotnej wyspie nie ma czarodziejów AI");
                 case GOSPODARKA -> economy();
                 case WOJSKO -> army();
-                case OFERTY -> notYet("bohaterowie, najemnicy i kupcy");
+                case OFERTY -> {
+                    heroVisit();
+                    notYet("najemnicy, stwory do wynajęcia i kupcy");
+                }
             }
         }
         g.journal.phase("CZESC_RECZNA", "Część ręczna: decyzje gracza");
@@ -44,6 +54,30 @@ public final class TurnEngine {
             g.advance(u);
         }
         g.autoBalance();
+    }
+
+    private void heroVisit() {
+        if (g.hired().size() >= config.hero.limit()) {
+            g.journal.step("", "Bohater: komplet, nikt więcej się nie zgłosi");
+            return;
+        }
+        if (!g.dice.tenths(VISIT, "Zgłasza się bohater (chwała " + g.fame() + ", w służbie " + g.hired().size() + ")", g.offerChance())) return;
+        List<Hero> free = g.candidates();
+        if (free.isEmpty()) {
+            g.journal.step(VISIT, "Nie ma już nikogo, kto by się zgłosił");
+            return;
+        }
+        Hero h = free.get(g.dice.oneTo(VISIT, "Kto przychodzi", free.size()) - 1);
+        int fee = g.fee(h);
+        g.journal.step(h.type.name(), "Zgłasza się za " + fee + " złota");
+        if (fee > g.gold) {
+            // Oryginał milczy. Tutaj gracz widzi udany rzut, więc musi wiedzieć, dlaczego nikt nie przyszedł.
+            news(null, NewsKind.KLOPOT, h.type.name() + " nie stanie do służby: chce " + fee + " złota, a w skarbcu jest " + g.gold);
+            g.train(h);
+            return;
+        }
+        g.offer = h;
+        g.messages.add("Zgłasza się bohater: " + h.type.name());
     }
 
     private void notYet(String what) {
@@ -140,21 +174,38 @@ public final class TurnEngine {
             g.journal.step(cities.get(i).name, "Złoto: dochód " + r.goldIncome() + ", utrzymanie " + r.upkeep()
                     + "; żywność: " + (r.foodSurplus() >= 0 ? "+" : "") + r.foodSurplus());
         }
+        int noble = g.nobleGold();
+        if (noble > 0) {
+            g.gold += noble;
+            g.journal.step("", "Bohaterowie z Noble: +" + noble + " złota");
+        }
+        int sage = g.heroResearch();
+        if (sage > 0) {
+            g.research += sage;
+            g.journal.step("", "Bohaterowie z Sage: badania +" + sage);
+        }
         List<Unit> units = new ArrayList<>(g.units);
-        while (units.size() > food) dismiss(units, units.size() - 1, "brak żywności");
-        food -= units.size();
+        // Bohaterowie nie jedzą.
+        int eaters = (int) units.stream().filter(u -> u.hero == null).count();
+        for (int i = units.size() - 1; i >= 0 && eaters > food; i--) {
+            if (units.get(i).hero != null) continue;
+            dismiss(units, i, "brak żywności");
+            eaters--;
+        }
+        food -= eaters;
         for (int i = units.size() - 1; i >= 0; i--) {
-            int upkeep = units.stream().mapToInt(u -> u.goldUpkeep).sum();
-            if (g.gold >= upkeep) break;
+            if (g.gold >= g.upkeep(units)) break;
             if (units.get(i).goldUpkeep > 0) {
+                boolean eats = units.get(i).hero == null;
                 dismiss(units, i, "brak złota");
-                food++;
+                if (eats) food++;
             }
         }
-        int upkeep = units.stream().mapToInt(u -> u.goldUpkeep).sum();
+        int upkeep = g.upkeep(units), paid = units.stream().mapToInt(u -> u.goldUpkeep).sum() - upkeep;
         int sold = food / config.city.foodPerGold();
         g.gold += sold - upkeep;
-        g.journal.step("", "Wojsko: utrzymanie " + upkeep + " złota i " + units.size() + " żywności; nadwyżka żywności "
+        g.journal.step("", "Wojsko: utrzymanie " + upkeep + " złota" + (paid > 0 ? " (chwała zmniejsza o " + paid + ")" : "") + " i "
+                + units.stream().filter(u -> u.hero == null).count() + " żywności; nadwyżka żywności "
                 + food + " daje " + sold + " złota");
         if (g.gold < 0) {
             g.journal.step("", "Brakuje " + -g.gold + " złota na utrzymanie budynków; budynki zostają, skarbiec jest pusty");
@@ -167,10 +218,11 @@ public final class TurnEngine {
 
     private void dismiss(List<Unit> units, int index, String why) {
         Unit u = units.remove(index);
+        String what = (u.hero == null ? "Rozwiązano oddział " : "Odchodzi bohater ") + u.name + ": " + why;
         g.removeUnit(u);
-        g.journal.step("", "Rozwiązano oddział " + u.name + ": " + why);
-        g.messages.add("Rozwiązano oddział " + u.name + ": " + why);
-        news(null, NewsKind.KLOPOT, "Rozwiązano oddział " + u.name + ": " + why);
+        g.journal.step("", what);
+        g.messages.add(what);
+        news(null, NewsKind.KLOPOT, what);
     }
 
     private void production(City c, CityReport r) {
@@ -244,7 +296,15 @@ public final class TurnEngine {
 
     private void army() {
         int xp = config.army.experiencePerTurn();
-        for (Unit u : g.units) u.experience += xp;
+        for (Unit u : g.units) {
+            int before = g.level(u);
+            // Armsmaster uczy zwykłe oddziały z tego samego pola; premie kilku bohaterów się nie sumują.
+            int teacher = u.hero != null ? 0 : g.unitsAt(u.pos).stream().filter(h -> h.hero != null)
+                    .mapToInt(h -> h.hero.bonus(HeroSkill.ARMSMASTER, g.level(h))).max().orElse(0);
+            u.experience += xp + teacher;
+            if (teacher > 0) g.journal.step(u.name, "Armsmaster: doświadczenie +" + teacher);
+            if (u.hero != null && g.level(u) > before) news(null, NewsKind.ODDZIAL, u.name + ": nowy poziom, " + g.levelOf(u).name());
+        }
         g.journal.step("", "Doświadczenie +" + xp + " dla oddziałów: " + g.units.size() + ". Leczenie: jeszcze nie działa");
     }
 }

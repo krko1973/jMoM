@@ -23,6 +23,11 @@ final class UnitIcon {
         g.setColor(Color.WHITE);
         g.setStroke(new BasicStroke(2.2f));
         g.draw(shield);
+        if (u.hero != null) {
+            g.setColor(new Color(0xE3B757));
+            g.fillPolygon(new int[] {9, 8, 14, 20, 26, 32, 31}, new int[] {27, 11, 18, 8, 18, 11, 27}, 7);
+            return;
+        }
         switch (u.name) {
             case Unit.SETTLERS -> {
                 g.setColor(new Color(0xF3EBD6));

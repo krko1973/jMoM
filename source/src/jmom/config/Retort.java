@@ -8,9 +8,11 @@ public record Retort(String name, int cost, String text, Map<Magic, Integer> boo
     public static final String MYRRAN = "Myrran";
     public static final String WARLORD = "Warlord";
     public static final String MANA_FOCUSING = "Mana Focusing";
+    public static final String FAMOUS = "Famous";
+    public static final String CHARISMATIC = "Charismatic";
     /** Obie dają to samo i nie sumują się. */
     public static final Set<String> RELIGIOUS = Set.of("Divine Power", "Infernal Power");
-    private static final Set<String> WORKING = Set.of(MYRRAN, MANA_FOCUSING, "Divine Power", "Infernal Power");
+    private static final Set<String> WORKING = Set.of(MYRRAN, MANA_FOCUSING, FAMOUS, CHARISMATIC, "Divine Power", "Infernal Power");
 
     /** Czy zdolność już wpływa na rozgrywkę. Reszta czeka na czary, walkę i bohaterów. */
     public boolean works() {

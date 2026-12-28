@@ -227,11 +227,36 @@ final class GameScreen extends JPanel {
         }), on -> {
             showRolls = on;
             openReport(after);
-        }, toMap);
+        }, () -> openOffer(() -> openReport(after)), toMap);
         shell.openOverlay(panel, after);
         shown[0] = panel;
         panel.close.requestFocusInWindow();
         panel.scrollTo(listPosition);
+    }
+
+    /** Okno zgłoszenia bohatera otwarte z prawego panelu. */
+    void openOffer() {
+        openOffer(() -> { });
+    }
+
+    /** after: co zrobić po decyzji albo po klawiszu Escape, który odkłada ją na później. */
+    private void openOffer(Runnable after) {
+        if (game.offer == null) return;
+        Runnable close = () -> {
+            shell.closeOverlay();
+            refresh();
+            after.run();
+        };
+        shell.openOverlay(new HeroPanel(game, () -> new Dimension(Math.min(shell.getWidth(), Shell.MAX.width), Math.min(shell.getHeight(), Shell.MAX.height)), () -> {
+            Unit u = game.hire();
+            tile = u.pos;
+            chosen.clear();
+            chosen.add(u);
+            close.run();
+        }, () -> {
+            game.refuse();
+            close.run();
+        }), after);
     }
 
     private void openCity(City c, String back, Runnable after) {
@@ -292,6 +317,18 @@ final class GameScreen extends JPanel {
     // --- tura ---
 
     void nextTurn() {
+        if (game.offer == null) {
+            checkFood();
+            return;
+        }
+        shell.ask("Bohater czeka", game.offer.type.name() + " nie ma jeszcze odpowiedzi. Koniec tury oznacza odmowę.",
+                new Shell.Option("Zobacz bohatera", this::openOffer), new Shell.Option("Odmów i zakończ turę", () -> {
+                    game.refuse();
+                    checkFood();
+                }));
+    }
+
+    private void checkFood() {
         int food = game.budget().food();
         if (food >= 0) {
             endTurn();

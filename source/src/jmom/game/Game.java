@@ -13,9 +13,12 @@ import jmom.city.BuildPlanner;
 import jmom.city.City;
 import jmom.city.CityEconomy;
 import jmom.city.CityReport;
+import jmom.city.Hero;
 import jmom.city.Project;
 import jmom.city.Unit;
 import jmom.config.GameConfig;
+import jmom.config.HeroSkill;
+import jmom.config.HeroType;
 import jmom.config.Level;
 import jmom.config.Magic;
 import jmom.config.Plane;
@@ -63,6 +66,13 @@ public final class Game {
     public int skill;
     public double taxRate;
     public boolean religiousRetort;
+    /** Chwała czarodzieja bez dodatku od bohaterów z Legendary. */
+    public int baseFame;
+    public String difficulty = "Hard";
+    /** Wszyscy bohaterowie, także zajęci i polegli. */
+    public final List<Hero> heroes = new ArrayList<>();
+    /** Bohater, który czeka na odpowiedź; null, gdy nikogo nie ma. */
+    public Hero offer;
     /** Gra sama ustawia rolników tak, żeby żywności starczało, a reszta mieszkańców pracowała przy produkcji. */
     public boolean autoFood;
     public Wizard wizard;
@@ -71,9 +81,10 @@ public final class Game {
     public Game(GameConfig config, NewGame choice, long seed) {
         this(config, choice.wizard().plane(), choice.race().name(), seed, choice.wizard(), choice.land());
         banner = choice.banner();
+        difficulty = choice.difficulty();
         journal.step("", "Czarodziej " + wizard.name() + ", ksiąg: " + wizard.bookCount() + ", zdolności: "
                 + (wizard.retorts().isEmpty() ? "brak" : String.join(", ", wizard.retorts())));
-        journal.step("", "Ląd " + choice.land() + ". Bez wpływu na tę wersję: trudność " + choice.difficulty() + ", magia " + choice.magic());
+        journal.step("", "Ląd " + choice.land() + ". Trudność " + choice.difficulty() + " wpływa na razie tylko na zgłoszenia bohaterów, magia " + choice.magic() + " na nic");
     }
 
     /** Gra z czarodziejem, który wydał wszystkie punkty na księgi jednej magii. */
@@ -86,6 +97,7 @@ public final class Game {
         if (chosen != null) {
             wizard = chosen;
             religiousRetort = chosen.retorts().stream().anyMatch(Retort.RELIGIOUS::contains);
+            if (chosen.has(Retort.FAMOUS)) baseFame = config.hero.famousFame();
         }
         Race race = config.races.get(raceName);
         placeStart(race);
@@ -93,6 +105,9 @@ public final class Game {
         journal.phase("START", "Nowa gra: " + plane + ", " + race.name() + ", ziarno " + seed);
         journal.step("", "Wyspa " + map.width + " × " + map.height + ", miast neutralnych: "
                 + cities.stream().filter(c -> c.neutral).count());
+        // Osobna kostka: umiejętności bohaterów nie zmieniają przebiegu tur.
+        Dice skills = new Dice(seed ^ 0x4865726FL, journal);
+        for (Hero h : heroes) h.draw(skills);
         autoFood = true;
         autoBalance();
     }
@@ -111,6 +126,7 @@ public final class Game {
         this.names = new Random(seed + 2);
         this.gold = config.start.gold();
         this.taxRate = config.start.taxRate();
+        for (HeroType h : config.heroes.values()) heroes.add(new Hero(h));
         this.wizard = new Wizard("Czarodziej", Map.of(Magic.LIFE, config.start.picks()), List.of());
     }
 
@@ -170,6 +186,11 @@ public final class Game {
 
     void removeUnit(Unit u) {
         units.remove(u);
+        if (u.hero != null && u.hero.state == Hero.State.W_SLUZBIE) {
+            // Zwolniony zachowuje doświadczenie i może wrócić. Poległemu stan ustawi walka.
+            u.hero.state = Hero.State.WOLNY;
+            u.hero.experience = u.experience;
+        }
         for (City c : cities) c.garrison.remove(u);
     }
 
@@ -178,7 +199,7 @@ public final class Game {
         u.pos = p;
         City c = cityAt(p);
         if (c != null) c.garrison.add(u);
-        reveal(p, config.sight.unit());
+        reveal(p, u.hero == null ? config.sight.unit() : u.hero.type.sight());
     }
 
     // --- odkrywanie mapy ---
@@ -254,8 +275,127 @@ public final class Game {
 
     /** Numer poziomu oddziału na liście poziomów, od 0. Doświadczenie daje najwyżej Elite, a Warlord dokłada jeden poziom. */
     public int level(Unit u) {
+        if (u.hero != null) return heroLevel(u.experience);
         long earned = config.levels.stream().mapToInt(Level::points).distinct().filter(p -> p <= u.experience).count() - 1;
         return Math.min((int) earned + (wizard.has(Retort.WARLORD) ? 1 : 0), config.levels.size() - 1);
+    }
+
+    public Level levelOf(Unit u) {
+        return (u.hero == null ? config.levels : config.heroLevels).get(level(u));
+    }
+
+    // --- bohaterowie ---
+
+    /** Poziom z samego doświadczenia, od 0. */
+    private int earnedLevel(int experience) {
+        return (int) config.heroLevels.stream().filter(l -> l.points() <= experience).count() - 1;
+    }
+
+    /** Numer poziomu bohatera u tego czarodzieja, od 0. Warlord dokłada jeden poziom. */
+    public int heroLevel(int experience) {
+        return Math.min(earnedLevel(experience) + (wizard.has(Retort.WARLORD) ? 1 : 0), config.heroLevels.size() - 1);
+    }
+
+    public Hero.Stats stats(Hero h) {
+        int level = heroLevel(h.experience);
+        return h.stats(level, config.heroLevels.get(level), config.combat.hit());
+    }
+
+    public List<Unit> hired() {
+        return units.stream().filter(u -> u.hero != null).toList();
+    }
+
+    /** Chwała razem z dodatkiem od bohaterów z Legendary. */
+    public int fame() {
+        return baseFame + sum(HeroSkill.LEGENDARY);
+    }
+
+    /** Badania od bohaterów z Sage. */
+    public int heroResearch() {
+        return sum(HeroSkill.SAGE);
+    }
+
+    private int sum(HeroSkill s) {
+        return hired().stream().mapToInt(u -> u.hero.bonus(s, level(u))).sum();
+    }
+
+    /** Złoto od bohaterów z Noble. */
+    public int nobleGold() {
+        return (int) hired().stream().filter(u -> u.hero.has(HeroSkill.NOBLE)).count() * config.hero.nobleGold();
+    }
+
+    /** Utrzymanie podanych oddziałów; każdy punkt chwały zmniejsza je o 1. */
+    int upkeep(List<Unit> list) {
+        return Math.max(0, list.stream().mapToInt(u -> u.goldUpkeep).sum() - fame());
+    }
+
+    /** Szansa na zgłoszenie w tej turze, w dziesiątych częściach procentu. */
+    public int offerChance() {
+        var r = config.hero;
+        int own = hired().size();
+        if (own >= r.limit()) return 0;
+        int factor = r.difficulty().getOrDefault(difficulty, 100);
+        int percent = (r.baseChance() + fame() / r.famePerPercent()) * (wizard.has(Retort.FAMOUS) ? 2 : 1) * Math.max(100, factor) / 100 / ((own + 3) / 2);
+        return Math.min(percent, r.maxChance()) * Math.min(100, factor) / 10;
+    }
+
+    /** Bohaterowie, którzy mogą się teraz zgłosić sami. */
+    public List<Hero> candidates() {
+        int fame = fame();
+        return heroes.stream().filter(h -> h.state == Hero.State.WOLNY && h.type.forHire() && h.type.fame() <= fame
+                && (h.type.book() == null || wizard.books().getOrDefault(h.type.book(), 0) > 0)).toList();
+    }
+
+    /** Cena: rośnie z wymaganą chwałą i doświadczeniem, Charismatic płaci połowę. */
+    public int fee(Hero h) {
+        var r = config.hero;
+        int base = r.baseFee() + h.type.fame() * r.feePerFame();
+        int fee = base * (100 + r.feePerLevel() * earnedLevel(h.experience)) / 100;
+        return wizard.has(Retort.CHARISMATIC) ? fee / 2 : fee;
+    }
+
+    /** Dochód złota na turę, gdy ten bohater już służy: żołd, Noble i chwała od Legendary. Niczego nie zmienia. */
+    public int goldIncomeWith(Hero h) {
+        Unit u = new Unit(h, playerCities().get(0).pos);
+        units.add(u);
+        try {
+            return budget().gold();
+        } finally {
+            units.remove(u);
+        }
+    }
+
+    /** Przyjmuje bohatera, który czeka na odpowiedź. Staje w mieście z twierdzą. */
+    public Unit hire() {
+        Hero h = offer;
+        if (h == null) throw new IllegalStateException("Nikt nie czeka na odpowiedź");
+        int price = fee(h);
+        if (price > gold) throw new IllegalArgumentException("Brakuje złota: potrzeba " + price + ", jest " + gold);
+        gold -= price;
+        offer = null;
+        h.state = Hero.State.W_SLUZBIE;
+        City home = playerCities().stream().filter(c -> c.fortress).findFirst().orElse(playerCities().get(0));
+        Unit u = new Unit(h, home.pos);
+        addUnit(u);
+        journal.step(h.type.name(), "Gracz zatrudnia za " + price + " złota, " + home.name);
+        news.add(new News(null, NewsKind.ODDZIAL, h.type.name() + " wstępuje na służbę, czeka w: " + home.name));
+        return u;
+    }
+
+    /** Odmowa: bohater idzie szukać przygód i następnym razem ma o poziom więcej, dopóki nie zostanie Championem. */
+    public void refuse() {
+        Hero h = offer;
+        if (h == null) return;
+        offer = null;
+        journal.step(h.type.name(), "Odmowa");
+        train(h);
+    }
+
+    void train(Hero h) {
+        int level = earnedLevel(h.experience);
+        if (level + 1 >= config.heroLevels.size() || config.heroLevels.stream().limit(level + 1).anyMatch(l -> l.name().equals(Level.CHAMPION))) return;
+        h.experience = config.heroLevels.get(level + 1).points();
+        journal.step(h.type.name(), "Odchodzi i zdobywa poziom " + config.heroLevels.get(level + 1).name());
     }
 
     /** Podsumowanie imperium na najbliższą turę. */
@@ -271,10 +411,9 @@ public final class Game {
             p += rep.power();
             r += rep.research();
         }
-        for (Unit u : units) {
-            g -= u.goldUpkeep;
-            f--;
-        }
+        g += nobleGold() - upkeep(units);
+        r += heroResearch();
+        f -= (int) units.stream().filter(u -> u.hero == null).count();
         if (f > 0) g += f / config.city.foodPerGold();
         return new Budget(g, f, p, r);
     }

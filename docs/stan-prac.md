@@ -4,7 +4,7 @@
 
 ## Co działa
 
-Nowa gra w krokach, mapa samotnej wyspy, ruch i rozkazy oddziałów, miasta ze scenariuszami budowy, osadnicy i osady, podgląd miejsca pod miasto, automatyczny bilans żywności, dziennik tury, symulacja pojedynku (przycisk po prawej na górnej belce). Uruchamianie: `source/uruchom.sh` albo ikona z menu aplikacji (`source/skrot.sh`), wszystkie testy (logika i ekrany): `source/testy.sh`. Java w terminalu VS Code jest niepełna, więc testy uruchamiamy w zwykłym terminalu albo z inną kopią Javy 21 w `PATH`.
+Nowa gra w krokach, mapa samotnej wyspy, ruch i rozkazy oddziałów, miasta ze scenariuszami budowy, osadnicy i osady, podgląd miejsca pod miasto, automatyczny bilans żywności, dziennik tury, zgłoszenia bohaterów z oknem i historią, symulacja pojedynku (przycisk po prawej na górnej belce). Uruchamianie: `source/uruchom.sh` albo ikona z menu aplikacji (`source/skrot.sh`), wszystkie testy (logika i ekrany): `source/testy.sh`. Java w terminalu VS Code jest niepełna, więc testy uruchamiamy w zwykłym terminalu albo z inną kopią Javy 21 w `PATH`.
 
 ## Co robimy teraz
 
@@ -23,7 +23,7 @@ Następne kroki: decyzje z sekcji „Do decyzji użytkownika”, porównanie ze 
 
 ## Figurki
 
-Gotowe dla 118 zwykłych jednostek i 44 stworów (mapa i symulator pojedynku) oraz dla 35 bohaterów (na razie same rysunki i portrety, [figurki.md](figurki.md)). Okna bohatera, najemników i karta jednostki mają przyjęty wygląd; medale doświadczenia są w grze. Okno początku tury działa w części z miastami i osadami (`TurnPanel`, lista miast `CityList` także na przyszły ekran Cities), reszta okna i sceny magii to szkice ([interfejs.md](interfejs.md)). Zasady polityki, siły i chwały: [polityka-i-sila.md](polityka-i-sila.md). Grupy, przyrost i historie bohaterów: [bohaterowie.md](bohaterowie.md); szkic historii w oknie zgłoszenia czeka na ocenę. Okien ofert w grze jeszcze nie ma. Następny krok po zgodzie użytkownika: bohaterowie w grze, z losowanymi umiejętnościami. Zostały też animacje i pole walki w rzucie ukośnym, na podstawie zrzutów użytkownika.
+Gotowe dla 118 zwykłych jednostek i 44 stworów (mapa i symulator pojedynku) oraz dla 35 bohaterów (figurka na mapie i portret w oknie zgłoszenia, [figurki.md](figurki.md)). Okna bohatera, najemników i karta jednostki mają przyjęty wygląd; medale doświadczenia są w grze. Okno początku tury działa w części z miastami i osadami (`TurnPanel`, lista miast `CityList` także na przyszły ekran Cities), reszta okna i sceny magii to szkice ([interfejs.md](interfejs.md)). Zasady polityki, siły i chwały: [polityka-i-sila.md](polityka-i-sila.md). Grupy, przyrost i historie bohaterów: [bohaterowie.md](bohaterowie.md); zgłoszenia działają w grze (`HeroPanel`, `GuestCard`, `Hero`, `bohaterowie.ini`). Okien najemników i kupca jeszcze nie ma. Pomysł inspekcji ruin i zasady nagród: [ruiny-i-nagrody.md](ruiny-i-nagrody.md). Na ocenę czeka szkic zasobów miasta z większymi ikonami za 10. Zostały też animacje i pole walki w rzucie ukośnym, na podstawie zrzutów użytkownika.
 
 ## Do ustalenia ze zrzutów
 
@@ -32,4 +32,4 @@ Gotowe dla 118 zwykłych jednostek i 44 stworów (mapa i symulator pojedynku) or
 
 ## Odłożone
 
-Wybór budowy po zakończeniu scenariusza (razem z ekranem miasta), trwałe grupy oddziałów, walka na mapie, potwory z ruin, bohaterowie, czary i badania (w tym Sage Master), umiejętność początkowa, wpływ trudności i magii, drogi, ekran Cities, zapisy gry, zmiana podatku.
+Wybór budowy po zakończeniu scenariusza (razem z ekranem miasta), trwałe grupy oddziałów, walka na mapie, potwory z ruin, przedmioty bohaterów, czary i badania (w tym Sage Master), umiejętność początkowa, wpływ trudności i magii, drogi, ekran Cities, zapisy gry, zmiana podatku.

@@ -311,8 +311,9 @@ final class MapPanel extends JPanel {
         }
         Unit first = here.stream().filter(u -> marching.contains(u)).findFirst().orElse(here.get(0));
         Color banner = new Color(game.banner.rgb);
-        UnitType type = inCity ? null : type(first);
-        if (type != null) Figures.paintMap(d, type, banner, 0, 0, 40);
+        UnitType type = inCity || first.hero != null ? null : type(first);
+        if (first.hero != null && !inCity) Figures.paintMap(d, Figures.hero(first.name), banner, 0, 0, 40);
+        else if (type != null) Figures.paintMap(d, type, banner, 0, 0, 40);
         else UnitIcon.paint(d, first, banner);
         if (!inCity) Medals.paint(d, game.level(first), 0, 0, 40);
         if (here.size() > 1) {

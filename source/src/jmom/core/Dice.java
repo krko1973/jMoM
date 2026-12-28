@@ -32,6 +32,15 @@ public final class Dice {
         return happened;
     }
 
+    /** Jak percent, ale szansa jest w dziesiątych częściach procentu, a kostka ma 1000 ścianek. */
+    public boolean tenths(String place, String what, int chance) {
+        int roll = source.applyAsInt(1000);
+        boolean happened = roll <= chance;
+        journal.roll(place, what, chance / 10 + (chance % 10 == 0 ? "" : "," + chance % 10) + "%", roll + " z 1000", happened);
+        journal.chance(new Journal.Roll(place, what, 1000, chance, roll));
+        return happened;
+    }
+
     /** Losowa liczba z przedziału 1..max. */
     public int oneTo(String place, String what, int max) {
         int roll = source.applyAsInt(max);

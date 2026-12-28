@@ -19,9 +19,12 @@ import java.util.Set;
 import jmom.city.City;
 import jmom.city.CityEconomy;
 import jmom.city.CityReport;
+import jmom.city.Hero;
 import jmom.city.Project;
 import jmom.city.Unit;
 import jmom.config.GameConfig;
+import jmom.config.HeroSkill;
+import jmom.config.HeroType;
 import jmom.config.Magic;
 import jmom.config.Plane;
 import jmom.config.Terrain;
@@ -233,6 +236,12 @@ public final class Tests {
         test("Brak żywności rozwiązuje najnowszy oddział", Tests::armyStarves);
         test("Poziomy doświadczenia i Warlord", Tests::levels);
         test("Wiadomości i rzuty na początek tury", Tests::turnNews);
+        test("Bohaterowie: 35, wartości na poziomach Hero i Demi-God", Tests::heroStats);
+        test("Bohaterowie: losowane umiejętności", Tests::heroSkills);
+        test("Bohaterowie: szansa na zgłoszenie", Tests::heroChance);
+        test("Bohaterowie: kto może przyjść i ile kosztuje", Tests::heroCandidates);
+        test("Bohaterowie: zatrudnienie, odmowa, brak złota", Tests::heroHiring);
+        test("Bohaterowie: Noble, Sage, Legendary, Armsmaster i żywność", Tests::heroEffects);
         test("Wyspa: spójna, z marginesem, bez rzek donikąd", Tests::islands);
         test("To samo ziarno daje tę samą grę", Tests::repeatable);
         test("200 tur dla każdej rasy bez błędu", Tests::longGames);
@@ -1103,6 +1112,196 @@ public final class Tests {
         eq("na starcie dwa oddziały w stolicy", 2, g.cities.get(0).garrison.size());
     }
 
+    private static Game heroGame() {
+        Game g = new Game(C, Plane.ARCANUS, "High Men", 5);
+        g.gold = 10000;
+        return g;
+    }
+
+    private static Hero hero(Game g, String name) {
+        return g.heroes.stream().filter(h -> h.type.name().startsWith(name + " the ")).findFirst().orElseThrow();
+    }
+
+    private static Unit hired(Game g, String name) {
+        g.offer = hero(g, name);
+        return g.hire();
+    }
+
+    /** Wartości z List of Heroes, na ostatnim poziomie z Hero Compendium. Umiejętność działa już na pierwszym poziomie. */
+    private static void heroStats() {
+        eq("liczba bohaterów", 35, C.heroes.size());
+        Object[][] table = {
+            // imię, poziom 1: wręcz, dystans, obrona, odporność, życie; Demi-God: to samo i trafienie
+            {"Brax", List.of(5, 0, 4, 10, 11), List.of(13, 0, 8, 18, 27, 60)},
+            {"Gunther", List.of(6, 0, 3, 6, 9), List.of(22, 0, 7, 14, 17, 60)},
+            {"Shuri", List.of(5, 4, 3, 6, 7), List.of(13, 12, 7, 14, 15, 100)},
+            {"Theria", List.of(5, 0, 6, 6, 7), List.of(13, 0, 18, 14, 15, 60)},
+            {"Taki", List.of(6, 0, 6, 6, 6), List.of(14, 0, 22, 14, 14, 60)},
+            {"Malleus", List.of(1, 9, 5, 10, 5), List.of(9, 25, 9, 18, 13, 60)},
+            {"Warrax", List.of(8, 9, 5, 9, 9), List.of(16, 25, 9, 17, 25, 60)},
+            {"Mortu", List.of(10, 0, 5, 6, 11), List.of(26, 0, 9, 14, 27, 100)},
+            {"Roland", List.of(10, 0, 5, 6, 8), List.of(30, 0, 9, 14, 16, 60)}};
+        for (Object[] row : table) {
+            Hero h = new Hero(C.heroes.values().stream().filter(t -> t.name().startsWith(row[0] + " the ")).findFirst().orElseThrow());
+            Hero.Stats a = h.stats(0, C.heroLevels.get(0), C.combat.hit()), b = h.stats(8, C.heroLevels.get(8), C.combat.hit());
+            eq(row[0] + " Hero", row[1], List.of(a.melee(), a.ranged(), a.defense(), a.resist(), a.hits()));
+            eq(row[0] + " Demi-God", row[2], List.of(b.melee(), b.ranged(), b.defense(), b.resist(), b.hits(), b.hit()));
+        }
+        Hero ravashack = new Hero(C.heroes.get("Ravashack the Necromancer"));
+        eq("mana na poziomach 1 i 9", List.of(12, 112), List.of(ravashack.stats(0, C.heroLevels.get(0), 30).mana(), ravashack.stats(8, C.heroLevels.get(8), 30).mana()));
+        eq("tylko Torin nie przychodzi sam", List.of("Torin the Chosen"), C.heroes.values().stream().filter(t -> !t.forHire()).map(HeroType::name).toList());
+    }
+
+    private static void heroSkills() {
+        eq("listy umiejętności", List.of(14, 10, 7), java.util.Arrays.stream(HeroSkill.Pool.values()).map(p -> p.skills().size()).toList());
+        for (long seed = 1; seed <= 40; seed++) {
+            for (Hero h : new Game(C, Plane.ARCANUS, "High Men", seed).heroes) {
+                int before = h.type.skills().values().stream().mapToInt(Integer::intValue).sum(), after = 0;
+                for (var e : h.skills().entrySet()) {
+                    after += e.getValue();
+                    yes(h.type.name() + " " + e, e.getValue() <= e.getKey().limit);
+                    if (h.drawn(e.getKey())) yes(h.type.name() + " losuje ze swojej listy", h.type.pool().skills().contains(e.getKey()));
+                }
+                eq(h.type.name() + " liczba wylosowanych", h.type.picks(), after - before);
+            }
+        }
+        var first = new Game(C, Plane.ARCANUS, "High Men", 7).heroes.stream().map(Hero::skills).toList();
+        eq("to samo ziarno, te same umiejętności", first, new Game(C, Plane.ARCANUS, "High Men", 7).heroes.stream().map(Hero::skills).toList());
+    }
+
+    /** Tabela z artykułu Hero, w dziesiątych częściach procentu, a potem mnożniki trudności z F-5. */
+    private static void heroChance() {
+        Game g = heroGame();
+        int[] fames = {0, 25, 50, 75, 100, 125, 150, 175, 400};
+        int[][] table = {{30, 40, 50, 60, 70, 80, 90, 100, 100}, {10, 20, 20, 30, 30, 40, 40, 50, 90}, {10, 10, 10, 20, 20, 20, 30, 30, 60}, {0, 10, 10, 10, 10, 20, 20, 20, 40}};
+        int[] own = {0, 1, 3, 5};
+        List<String> names = List.of("Brax", "Rakir", "Valana", "Gunther", "Greyfairer", "Marcus");
+        for (int row = 0; row < own.length; row++) {
+            while (g.hired().size() < own[row]) hired(g, names.get(g.hired().size()));
+            for (int i = 0; i < fames.length; i++) {
+                g.baseFame = fames[i];
+                eq("bohaterów " + own[row] + ", chwała " + fames[i], table[row][i], g.offerChance());
+            }
+        }
+        hired(g, names.get(5));
+        eq("przy sześciu nikt nie przychodzi", 0, g.offerChance());
+        Game h = heroGame();
+        h.difficulty = "Normal";
+        eq("Normal", 15, h.offerChance());
+        h.difficulty = "Intro";
+        eq("Intro", 60, h.offerChance());
+        h.wizard = new Wizard("Sławny", Map.of(), List.of("Famous"));
+        eq("Intro i Famous, limit", 100, h.offerChance());
+        h.difficulty = "Hard";
+        eq("Famous", 60, h.offerChance());
+        hired(h, "Brax");
+        h.difficulty = "Normal";
+        eq("Normal i Famous z jednym bohaterem", 15, h.offerChance());
+    }
+
+    private static void heroCandidates() {
+        Game g = heroGame();
+        g.wizard = new Wizard("Sorcery", Map.of(Magic.SORCERY, 11), List.of());
+        int[][] counts = {{0, 10}, {5, 15}, {10, 20}, {20, 25}, {40, 30}};
+        for (int[] c : counts) {
+            g.baseFame = c[0];
+            eq("chwała " + c[0], c[1], g.candidates().size());
+        }
+        g.wizard = new Wizard("Life", Map.of(Magic.LIFE, 1), List.of());
+        yes("księga Life sprowadza Rolanda i Elanę", g.candidates().size() == 32 && g.candidates().contains(hero(g, "Roland")) && !g.candidates().contains(hero(g, "Mortu")));
+        eq("ceny", List.of(100, 150, 200, 300, 300, 500), java.util.stream.Stream.of("Brax", "Taki", "Fang", "Shalla", "Mystic X", "Warrax").map(n -> g.fee(hero(g, n))).toList());
+        hero(g, "Brax").experience = 60;
+        eq("trzeci poziom kosztuje o połowę więcej", 150, g.fee(hero(g, "Brax")));
+        g.wizard = new Wizard("Tani", Map.of(), List.of("Charismatic"));
+        eq("Charismatic", 50, g.fee(hero(g, "Bahgtru")));
+        hero(g, "Brax").state = Hero.State.POLEGL;
+        yes("poległy nie wraca", !g.candidates().contains(hero(g, "Brax")));
+    }
+
+    private static void heroHiring() {
+        Game g = heroGame();
+        Hero brax = hero(g, "Brax");
+        g.offer = brax;
+        int with = g.goldIncomeWith(brax);
+        Unit u = g.hire();
+        yes("bohater w stolicy", g.playerCities().get(0).garrison.contains(u) && brax.state == Hero.State.W_SLUZBIE && g.offer == null);
+        eq("cena", 9900, g.gold);
+        eq("zapowiedziany dochód", with, g.budget().gold());
+        yes("zatrudniony nie zgłasza się drugi raz", !g.candidates().contains(brax));
+
+        g.offer = hero(g, "Rakir");
+        g.refuse();
+        eq("odmowa: poziom Myrmidon", 20, hero(g, "Rakir").experience);
+        for (int i = 0; i < 9; i++) {
+            g.offer = hero(g, "Rakir");
+            g.refuse();
+        }
+        eq("odmowy uczą najwyżej do Championa", 200, hero(g, "Rakir").experience);
+        g.offer = hero(g, "Theria");
+        g.nextTurn();
+        yes("bez odpowiedzi do końca tury odchodzi", hero(g, "Theria").experience == 20 && !g.units.stream().anyMatch(x -> x.name.startsWith("Theria")));
+
+        // Zwykłe tury: w końcu ktoś przychodzi, a bez złota odchodzi z wiadomością.
+        Game poor = heroGame();
+        Game rich = heroGame();
+        boolean came = false, told = false;
+        for (int i = 0; i < 400 && !(came && told); i++) {
+            rich.gold = 10000;
+            rich.nextTurn();
+            came |= rich.offer != null;
+            poor.gold = Math.min(poor.gold, 60);
+            poor.nextTurn();
+            told |= poor.news.stream().anyMatch(n -> n.text().contains("nie stanie do służby"));
+            yes("bez złota nikt nie czeka", poor.offer == null || poor.fee(poor.offer) <= poor.gold);
+        }
+        yes("ktoś przyszedł", came);
+        yes("brak złota widać w wiadomościach", told);
+    }
+
+    private static void heroEffects() {
+        Game g = heroGame();
+        int gold = g.budget().gold(), food = g.budget().food(), research = g.budget().research();
+        hired(g, "B'Shan");
+        eq("Noble daje 10 złota", gold + 10, g.budget().gold());
+        eq("bohater nie je", food, g.budget().food());
+        Unit sage = hired(g, "Zaldron");
+        eq("Sage: 3 na poziomie 1", research + 3, g.budget().research());
+        sage.experience = 20;
+        eq("Sage: 6 na poziomie 2", research + 6, g.budget().research());
+        eq("żołd Zaldrona", gold + 8, g.budget().gold());
+
+        Hero spyder = new Hero(C.heroes.get("Spyder the Rogue"));
+        Game f = heroGame();
+        f.offer = f.heroes.stream().filter(h -> h.type.equals(spyder.type)).findFirst().orElseThrow();
+        f.hire();
+        eq("Legendary z gwiazdką: 4 chwały", 4, f.fame());
+        int before = f.budget().gold();
+        f.baseFame = 100;
+        eq("chwała pokrywa całe utrzymanie, ale nie daje złota", before + f.units.stream().mapToInt(u -> u.goldUpkeep).sum() - 4, f.budget().gold());
+
+        Game a = heroGame();
+        Unit teacher = hired(a, "Deth Stryke"), pupil = a.units.get(0);
+        int arms = teacher.hero.bonus(HeroSkill.ARMSMASTER, 0);
+        a.nextTurn();
+        eq("Armsmaster uczy oddziały obok", 1 + arms, pupil.experience);
+        eq("bohater uczy się po swojemu", 1, teacher.experience);
+
+        Game w = heroGame();
+        w.wizard = new Wizard("Warlord", Map.of(), List.of("Warlord"));
+        eq("Warlord: od razu Myrmidon", "Myrmidon", w.levelOf(hired(w, "Brax")).name());
+
+        Game p = new Game(C, Plane.ARCANUS, grass(), 1);
+        City poor = city(p, "High Men", 4000);
+        p.taxRate = 0;
+        p.gold = 500;
+        poor.project = Project.HOUSING;
+        Unit warrax = hired(p, "Warrax");
+        warrax.experience = 30;
+        for (int i = 0; i < 5 && !p.hired().isEmpty(); i++) p.nextTurn();
+        yes("bez żołdu bohater odchodzi, ale pamięta doświadczenie", p.hired().isEmpty() && warrax.hero.state == Hero.State.WOLNY && warrax.hero.experience >= 30
+                && p.news.stream().anyMatch(n -> n.text().startsWith("Odchodzi bohater Warrax")));
+    }
+
     private static void turnNews() {
         Game g = new Game(C, Plane.ARCANUS, "Klackons", 5);
         City c = g.playerCities().get(0);
@@ -1244,5 +1443,8 @@ public final class Tests {
         rejects("zasady.ini", "walka_limit_tur = 25", "walka_limt_tur = 25", "brakuje tej wartości");
         rejects("zasady.ini", "mana = 33", "mana = 35", "musi wynosić 100");
         rejects("zasady.ini", "tempo_wzrostu = 50", "tempo_wzrostu = 50\nliterowka = 1", "nieznany klucz „literowka”");
+        rejects("bohaterowie.ini", "umiejetnosci = Might\n", "umiejetnosci = Mighty\n", "nieznana umiejętność");
+        rejects("bohaterowie.ini", "lista = Fighter", "lista = Wojownik", "dozwolone wartości to Any, Fighter i Mage");
+        rejects("walka.ini", "Myrmidon = punkty:20", "Myrmidon = punkty:100", "nie mogą maleć");
     }
 }

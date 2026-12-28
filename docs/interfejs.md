@@ -111,7 +111,7 @@ Trzy części: mapa (wycinek świata), górne menu i prawy panel.
 
 | Klawisz | Doradca | Co pokazuje |
 |---|---|---|
-| F1 | Surveyor | Teren i ocena miejsca pod miasto |
+| F1 | Surveyor | Teren, ocena miejsca pod miasto, strażnicy i nagroda w ruinach ([ruiny-i-nagrody.md](ruiny-i-nagrody.md)) |
 | F2 | Cartographer | Mapa całego znanego świata |
 | F3 | Apprentice | Czary znane i do zbadania |
 | F4 | Historian | Wykres siły czarodziejów w czasie |
@@ -253,7 +253,15 @@ Premii za patrol źródła nie podają. Według Fandomu zasięg jednostki można
 
 ## Okno zgłoszenia bohatera
 
-**Status:** wygląd `ACCEPTED` (użytkownik, 2026-12-28): [Serena](szkic-oferta-serena.png), [Bahgtru](szkic-oferta-bahgtru.png). Nowe pole z historią i celem bohatera (pomysł użytkownika), szkic do oceny: [Brax](szkic-historia-brax.png), [Roland](szkic-historia-roland.png).
+**Status:** wygląd `ACCEPTED` (użytkownik, 2026-12-28): [Serena](szkic-oferta-serena.png), [Bahgtru](szkic-oferta-bahgtru.png). Nowe pole z historią i celem bohatera (pomysł użytkownika). **Działa w grze** od 2026-12-28: [okno](okno-bohatera.png), [kafelek na początku tury](okno-bohater-na-liscie.png), [wszyscy bohaterowie](okna-bohaterow.png). Zasady: [bohaterowie.md](bohaterowie.md#zgłoszenia-w-grze).
+
+Decyzję można odłożyć klawiszem Escape. Bohater czeka wtedy na liście „Aktywna tura”, a Next Turn pyta, czy na pewno go odprawić. Do trzech umiejętności stoi w jednej kolumnie, więcej w dwóch.
+
+### Dziesiątki jako większe ikony
+
+**Status:** życzenie użytkownika (2026-12-28), jak w oryginale ([Town](https://masterofmagic.fandom.com/wiki/Town)). W oknie bohatera działa dla monet, w karcie miasta to [szkic do oceny](szkic-zasoby-miasta.png).
+
+Pełna dziesiątka to jedna większa ikona: kopczyk monet, kowadło za młotki, snop za żywność, duży X za moc, księga za badania. Kowadło i duży X widać na zrzutach użytkownika; snop, kopczyk i księgę podał z pamięci. Przy ikonach zawsze stoi też liczba.
 
 Oryginał 1.31 (zrzuty użytkownika z 2026-12-27) pokazuje kolejno: cenę na czerwonej wstędze, portret, imię, przydomek, ruch, utrzymanie, rzędy ikon (Melee, Range, Armor, Resist, Hits), umiejętności oraz przyciski Hire i Reject.
 
@@ -323,7 +331,7 @@ Kolejność kolorów i medale zwykłych jednostek podaje źródło. Rozpisanie m
 
 **Status:** pomysł i wygląd `ACCEPTED` (użytkownik, 2026-12-28): [szkic](szkic-wydarzenia.png). Układ całości z polityką u góry i paskami siły na dole też `ACCEPTED` (2026-12-28): [szkic](szkic-wydarzenia-rzuty.png). Next Turn otwiera całe to okno, a Cities samą listę miast.
 
-**W grze działa** część z miastami ([zrzut z jMoM](okno-poczatku-tury.png)): kafelki miast, gaśnięcie obejrzanych, rzuty na wzrost i spadek osad, przełącznik rzutów, wiadomości o skarbcu i rozwiązanych oddziałach. Okno można otworzyć jeszcze raz klawiszem F6 albo z menu Info, Chancellor, jak w oryginale ([Main screen](https://strategywiki.org/wiki/Master_of_Magic/Main_screen)). Goście, świat, magia i polityka dojdą razem z tymi częściami gry.
+**W grze działa** część z miastami ([zrzut z jMoM](okno-poczatku-tury.png)): kafelki miast, gaśnięcie obejrzanych, rzuty na wzrost i spadek osad, przełącznik rzutów, wiadomości o skarbcu i rozwiązanych oddziałach. Okno można otworzyć jeszcze raz klawiszem F6 albo z menu Info, Chancellor, jak w oryginale ([Main screen](https://strategywiki.org/wiki/Master_of_Magic/Main_screen)). Bohaterowie są w części „Goście”. Najemnicy, kupiec, świat, magia i polityka dojdą razem z tymi częściami gry.
 
 Cel użytkownika: w tym oknie załatwia się gospodarkę i rozwój, a po jego zamknięciu zostaje już tylko ruch oddziałów. Do miasta nadal można wejść z mapy.
 
@@ -368,7 +376,8 @@ Kostka ma tyle ścianek, ile wynika z zasady, a wydarzenie następuje, gdy wypad
 
 | Wydarzenie | Kostka | Trafia | Zależy od |
 |---|---|---|---|
-| Bohater, najemnicy, kupiec | 100 | 1 do szansy w procentach | chwały; u bohatera także od trudności: Intro × 2, Normal × ½, reszta bez zmian ([F-5](rozbieznosci.md)) |
+| Najemnicy, kupiec | 100 | 1 do szansy w procentach | chwały |
+| Bohater (działa) | 1000 | 1 do szansy w promilach | chwały i liczby bohaterów, od trudności: Intro × 2, Normal × ½, reszta bez zmian ([F-5](rozbieznosci.md)) |
 | Osada rośnie albo maleje | 100 | 1 do szansy w procentach | miejsca, rasy i budynków |
 | Stwór do wynajęcia (zmiana jMoM) | 1000 | 1 do szansy w promilach | trudności |
 | Zdarzenie losowe ([Event](https://masterofmagic.fandom.com/wiki/Event)) | 512 | 1 do: tury od ostatniego × mnożnik | trudności i liczby tur |
