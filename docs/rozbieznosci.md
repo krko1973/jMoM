@@ -8,6 +8,8 @@ Rozstrzyga użytkownik. Do czasu decyzji pozycja ma status `OPEN` i nie wolno na
 
 **Źródło F:** [Fandom](https://masterofmagic.fandom.com/), eksport zapisany lokalnie 2026-12-27: 806 artykułów (komplet z listy) i 166 przekierowań znanych tylko z tytułów, baza `knowledge-local/fandom.sqlite`. Wiele artykułów osobno opisuje wersje 1.31, 1.40 i 1.50, ale nie wszystkie podają wersję.
 
+**Źródło PG:** „Master of Magic: The Complete Strategy Guide”, wersja 4.01 z 2005 r. (Bryan Jacobson, Dan Simpson, dopiski Dirka Pelletta), plik użytkownika `knowledge-local/HeroCompendium/master_of_magic.txt`. Opisuje głównie 1.31 i zawiera listę zmian z pliku README łatki 1.31. To w dużej części opinie i obserwacje graczy, więc przy sprzeczności ważniejszy jest Fandom.
+
 ## Co wyjaśnia Fandom (2026-12-27)
 
 **Status: `ACCEPTED` (2026-12-27)** na podstawie decyzji użytkownika, że Fandom jest najbardziej wiarygodnym źródłem. LP-5 rozstrzyga wzór z 1.50, przyjęty w grupie B ([nowosci-1.50.md](nowosci-1.50.md)). Nadal `OPEN`: przebieg walki automatycznej w SW-5. Ta tabela zastępuje statusy z dalszych sekcji. Gdy wersji nie wpisano, źródło jej nie podaje.
@@ -42,6 +44,28 @@ Rozstrzyga użytkownik. Do czasu decyzji pozycja ma status `OPEN` i nie wolno na
 | F-2 | Kiedy przyznawane jest +1 doświadczenia | [Experience Level](https://masterofmagic.fandom.com/wiki/Experience_Level): na końcu tury | [Armsmaster](https://masterofmagic.fandom.com/wiki/Armsmaster): na początku tury | OPEN |
 | F-3 | Gospodarka a ruch AI | Użytkownik (z pamięci): najpierw rozliczenie gospodarki i komunikaty z miast, potem ruch AI | [Town](https://masterofmagic.fandom.com/wiki/Town): zdarzenia podczas tury AI mogą jeszcze zmniejszyć zbiory, zanim zostaną policzone na początku następnej tury, więc AI rusza się wcześniej | ACCEPTED (2026-12-27): wersja B, AI przed gospodarką. Użytkownik uznał, że źle pamiętał |
 | F-4 | Moc z adamantium przy Miners' Guild | [Adamantium Ore](https://masterofmagic.fandom.com/wiki/Adamantium_Ore), wstęp: premia się podwaja (+4) | Ten sam artykuł, dalej: +3 zamiast +2 | OPEN |
+| F-5 | Szansa na zgłoszenie bohatera na Intro | [Fame](https://masterofmagic.fandom.com/wiki/Fame): na Intro podwojona, jak z Famous | [Hero](https://masterofmagic.fandom.com/wiki/Hero): wzór 3% + chwała / 25 bez wpływu trudności | ACCEPTED (2026-12-28): Intro × 2, Normal × ½ (zmiana jMoM), Easy, Hard i Impossible bez zmian |
+
+### Hero Compendium a Fandom
+
+Wartości pierwszego poziomu zgadzają się u wszystkich 33 bohaterów ze strony Compendium; Morgana i Shalla mają tam odporność 36, bo doliczono 30 z Charmed. Jedna różnica: koszt rzucenia Summon Hero to 500 many według Compendium („Collecting Heroes”), a 300 według [Fandomu](https://masterofmagic.fandom.com/wiki/Arcane), gdzie 500 to koszt badania. Według hierarchii źródeł przyjmujemy Fandom.
+
+### Poradnik PG a nasze dane (2026-12-28)
+
+- **Zgodne:** wszystkie 630 pól tabeli średnich obrażeń (10.16) zgadza się z naszą zasadą ataku i obrony; wartości 26 jednostek z listy zmian 1.31 (10.13) zgadzają się z naszymi plikami. Obrona każdej figury liczona od nowa (4.5) i premia z drogi 0,5% albo 1% za mieszkańca (3.11) też są takie same.
+- **Summon Hero** kosztuje 300 many (3.6), jak na Fandomie; 500 z Hero Compendium to pomyłka albo koszt badania.
+- **Kilka czarów w jednej turze** (3.6): drogi czar może się dokończyć, a za resztę umiejętności rzuca się następny. Wniosek: Summon Hero i Summon Champion w jednej turze są możliwe przy wysokiej umiejętności, bez błędu gry.
+- **Kara za zrównanie miasta z ziemią:** README 1.31 podaje 1 chwały za każdy stopień wielkości (osada 1, wioska 2, miasteczko 3), tak samo jak tabela z [Fame](https://masterofmagic.fandom.com/wiki/Fame).
+- **Błąd oryginału, którego nie powtarzamy:** gdy limit mieszkańców spadnie poniżej ich liczby, miasto zamiast maleć rośnie dalej, nawet do 25 (10.5, wersja 1.31).
+
+### Łatka Insecticide 1.40: wpis autora (2026-12-28)
+
+Strona użytkownika `knowledge-local/HeroCompendium/Master of Magic unofficial patch (latest version).html`, wpis kyruba z forum [Realms Beyond](https://www.realmsbeyond.net/forums/showthread.php?tid=3663). To poprzedniczka łatki 1.50. Listę jej zmian mamy też z [Fandomu](https://masterofmagic.fandom.com/wiki/Insecticide). Dotyczy naszych zasad:
+
+- **Lucky:** w 1.31 przez błąd dodatkowo utrudniał wrogowi trafienie o 10 punktów. Symulator pojedynku liczy bez tego błędu.
+- **Bohaterowie:** poprawka pozwala wszystkim używać własnych czarów (autor wymienia Morganę, Ravashacka i Torina). Zgadza się to z uwagami poradnika PG o Torinie i Morganie. W jMoM mają je mieć.
+- **Rasy AI na Impossible w 1.31:** na Arcanusie tylko Halflings, High Elves, High Men, Klackons i Nomads. Na Myrrorze bez ograniczeń. Łatka to znosi.
+- **Wczytanie gry:** od 1.40l nie zmienia już wezwanego bohatera ani łupu z legowiska. Łatka 1.51 to cofnęła ([Encounter Zone](https://masterofmagic.fandom.com/wiki/Encounter_Zone)). W jMoM jak w 1.31, patrz [interfejs.md](interfejs.md#losowanie-bohatera-i-łupu).
 
 ### Luki po dodaniu Fandomu
 

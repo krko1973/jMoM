@@ -5,6 +5,7 @@ import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.event.ActionEvent;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -39,11 +40,16 @@ final class GameScreen extends JPanel {
     /** Oddziały na zaznaczonym polu, które dostaną rozkaz. */
     private final transient Set<Unit> chosen = new LinkedHashSet<>();
     private boolean targeting;
+    /** Miasta, do których gracz zajrzał z okna początku tury. */
+    private final transient Set<City> seen = new HashSet<>();
+    private boolean showRolls;
+    private int listPosition;
 
     GameScreen(Game game, Shell shell, Runnable gameMenu) {
         super(new BorderLayout());
         this.game = game;
         this.shell = shell;
+        showRolls = game.config.showRolls;
         info = new TileInfo(game);
         map = new MapPanel(game, this::click, info::show);
         add(topMenu(gameMenu), BorderLayout.NORTH);
@@ -56,17 +62,23 @@ final class GameScreen extends JPanel {
         bottom.add(resources, BorderLayout.CENTER);
         bottom.add(info, BorderLayout.EAST);
         add(bottom, BorderLayout.SOUTH);
-        getInputMap(WHEN_IN_FOCUSED_WINDOW).put(KeyStroke.getKeyStroke('G', 0), "go");
-        getActionMap().put("go", new AbstractAction() {
+        key("G", "go", this::toggleTargeting);
+        key("F6", "chancellor", () -> openReport(() -> { }));
+        tile = game.playerCities().get(0).pos;
+        nextWaiting();
+    }
+
+    /** Skrót klawiszowy, który działa tylko wtedy, gdy nad mapą nie ma okienka. */
+    private void key(String stroke, String name, Runnable run) {
+        getInputMap(WHEN_IN_FOCUSED_WINDOW).put(KeyStroke.getKeyStroke(stroke), name);
+        getActionMap().put(name, new AbstractAction() {
             private static final long serialVersionUID = 1L;
 
             @Override
             public void actionPerformed(ActionEvent e) {
-                if (!shell.overlayOpen()) toggleTargeting();
+                if (!shell.overlayOpen()) run.run();
             }
         });
-        tile = game.playerCities().get(0).pos;
-        nextWaiting();
     }
 
     /** Rozkaz „Idź”: następne kliknięcie lewym przyciskiem wskaże cel marszu. */
@@ -83,7 +95,9 @@ final class GameScreen extends JPanel {
         JPopupMenu advisors = new JPopupMenu();
         for (int i = 0; i < ADVISORS.length; i++) {
             JMenuItem item = new JMenuItem(ADVISORS[i] + "   F" + (i + 1));
-            item.setEnabled(false);
+            boolean ready = ADVISORS[i].equals("Chancellor");
+            item.setEnabled(ready);
+            if (ready) item.addActionListener(e -> openReport(() -> { }));
             advisors.add(item);
         }
         JButton[] info = new JButton[1];
@@ -196,6 +210,31 @@ final class GameScreen extends JPanel {
     }
 
     void openCity(City c) {
+        openCity(c, "Wróć do mapy", () -> { });
+    }
+
+    /** Okno początku tury. after: co zrobić, gdy gracz przejdzie do mapy. */
+    private void openReport(Runnable after) {
+        Runnable toMap = () -> {
+            shell.closeOverlay();
+            after.run();
+        };
+        TurnPanel[] shown = new TurnPanel[1];
+        TurnPanel panel = new TurnPanel(game, seen, showRolls, () -> Math.min(shell.getHeight(), Shell.MAX.height), c -> openCity(c, "Wróć do listy", () -> {
+            seen.add(c);
+            listPosition = shown[0].position();
+            openReport(after);
+        }), on -> {
+            showRolls = on;
+            openReport(after);
+        }, toMap);
+        shell.openOverlay(panel, after);
+        shown[0] = panel;
+        panel.close.requestFocusInWindow();
+        panel.scrollTo(listPosition);
+    }
+
+    private void openCity(City c, String back, Runnable after) {
         CityPanel panel = new CityPanel(game, () -> look(c));
         panel.show(c);
         JScrollPane scroll = new JScrollPane(panel, JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED, JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
@@ -203,9 +242,12 @@ final class GameScreen extends JPanel {
         JPanel box = new JPanel(new BorderLayout(0, 12));
         box.add(scroll, BorderLayout.CENTER);
         JPanel bottom = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));
-        bottom.add(Theme.primary("Wróć do mapy", shell::closeOverlay));
+        bottom.add(Theme.primary(back, () -> {
+            shell.closeOverlay();
+            after.run();
+        }));
         box.add(bottom, BorderLayout.SOUTH);
-        shell.openOverlay(box);
+        shell.openOverlay(box, after);
         look(c);
     }
 
@@ -296,7 +338,11 @@ final class GameScreen extends JPanel {
     private void endTurn() {
         game.nextTurn();
         chosen.clear();
-        askAboutHalts();
+        seen.clear();
+        listPosition = 0;
+        refresh();
+        if (TurnPanel.needed(game, showRolls)) openReport(this::askAboutHalts);
+        else askAboutHalts();
     }
 
     /** Pyta po kolei o każdy oddział, który przerwał marsz. */

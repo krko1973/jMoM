@@ -26,7 +26,9 @@ public final class Dice {
     public boolean percent(String place, String what, int chance) {
         int roll = source.applyAsInt(100);
         boolean happened = roll <= chance;
-        journal.roll(place, what, Math.max(0, Math.min(100, chance)) + "%", String.valueOf(roll), happened);
+        int hit = Math.max(0, Math.min(100, chance));
+        journal.roll(place, what, hit + "%", String.valueOf(roll), happened);
+        journal.chance(new Journal.Roll(place, what, 100, hit, roll));
         return happened;
     }
 

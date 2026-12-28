@@ -52,6 +52,8 @@ public final class GameConfig {
     public final PowerSplit powerSplit;
     public final ArmyRules army;
     public final SightRules sight;
+    /** Czy okno początku tury od razu pokazuje rzuty kostką. */
+    public final boolean showRolls;
     /** Rasa → nazwy miast z oryginalnej gry. */
     public final Map<String, List<String>> cityNames = new LinkedHashMap<>();
     public final WorldRules world;
@@ -238,6 +240,7 @@ public final class GameConfig {
         s = f.section("wojsko");
         army = new ArmyRules(s.integer("doswiadczenie_na_ture", 0, 100), s.integer("walka_limit_tur", 1, 1000),
                 s.integer("objazd_bez_pytania", 0, 1000));
+        showRolls = f.section("okno_tury").yesNo("pokaz_rzuty");
         f.rejectUnknownKeys();
 
         combat = readCombat(IniFile.read(dir.resolve("walka.ini")));

@@ -32,6 +32,8 @@ final class Shell extends JPanel {
     private JComponent screen;
     private JPanel overlay;
     private transient Runnable escape = () -> { };
+    /** Co zrobić po zamknięciu okienka klawiszem Escape. */
+    private transient Runnable afterEscape = () -> { };
 
     Shell() {
         setBackground(Color.BLACK);
@@ -42,8 +44,13 @@ final class Shell extends JPanel {
 
             @Override
             public void actionPerformed(ActionEvent e) {
-                if (overlay != null) closeOverlay();
-                else escape.run();
+                if (overlay == null) {
+                    escape.run();
+                    return;
+                }
+                Runnable after = afterEscape;
+                closeOverlay();
+                after.run();
             }
         });
     }
@@ -67,7 +74,13 @@ final class Shell extends JPanel {
     }
 
     void openOverlay(JComponent box) {
+        openOverlay(box, () -> { });
+    }
+
+    /** afterEscape: co zrobić, gdy gracz zamknie okienko klawiszem Escape. */
+    void openOverlay(JComponent box, Runnable afterEscape) {
         closeOverlay();
+        this.afterEscape = afterEscape;
         overlay = new JPanel(new GridBagLayout()) {
             private static final long serialVersionUID = 1L;
 

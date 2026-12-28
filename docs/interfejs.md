@@ -208,7 +208,8 @@ Propozycje Claude'a, `OPEN`:
 Pola wyboru dostępne z gry, podzielone na:
 
 - **grafikę i dźwięk:** animacje, muzyka, ruch fal; na razie się tym nie zajmujemy;
-- **zasady rozgrywki:** czy są zdarzenia losowe, czy także negatywne.
+- **zasady rozgrywki:** czy są zdarzenia losowe, czy także negatywne;
+- **rzuty kostką w oknie początku tury:** pokazane albo ukryte, zob. [niżej](#rzuty-kostką-w-oknie-początku-tury).
 
 W oryginale można było wyłączyć wszystkie zdarzenia losowe ([Event](https://masterofmagic.fandom.com/wiki/Event)). Osobnego wyłącznika zdarzeń negatywnych nie znaleziono, więc to dodatek. Zdarzenia „tornado” nie ma na liście w Fandomie.
 
@@ -252,7 +253,7 @@ Premii za patrol źródła nie podają. Według Fandomu zasięg jednostki można
 
 ## Okno zgłoszenia bohatera
 
-**Status:** wygląd `ACCEPTED` (użytkownik, 2026-12-28): [Serena](szkic-oferta-serena.png), [Bahgtru](szkic-oferta-bahgtru.png).
+**Status:** wygląd `ACCEPTED` (użytkownik, 2026-12-28): [Serena](szkic-oferta-serena.png), [Bahgtru](szkic-oferta-bahgtru.png). Nowe pole z historią i celem bohatera (pomysł użytkownika), szkic do oceny: [Brax](szkic-historia-brax.png), [Roland](szkic-historia-roland.png).
 
 Oryginał 1.31 (zrzuty użytkownika z 2026-12-27) pokazuje kolejno: cenę na czerwonej wstędze, portret, imię, przydomek, ruch, utrzymanie, rzędy ikon (Melee, Range, Armor, Resist, Hits), umiejętności oraz przyciski Hire i Reject.
 
@@ -320,7 +321,9 @@ Kolejność kolorów i medale zwykłych jednostek podaje źródło. Rozpisanie m
 
 ## Okno wydarzeń na początku tury
 
-**Status:** pomysł i kierunek `ACCEPTED` (użytkownik, 2026-12-28); rozbudowana wersja do oceny: [szkic](szkic-wydarzenia.png).
+**Status:** pomysł i wygląd `ACCEPTED` (użytkownik, 2026-12-28): [szkic](szkic-wydarzenia.png). Układ całości z polityką u góry i paskami siły na dole też `ACCEPTED` (2026-12-28): [szkic](szkic-wydarzenia-rzuty.png). Next Turn otwiera całe to okno, a Cities samą listę miast.
+
+**W grze działa** część z miastami ([zrzut z jMoM](okno-poczatku-tury.png)): kafelki miast, gaśnięcie obejrzanych, rzuty na wzrost i spadek osad, przełącznik rzutów, wiadomości o skarbcu i rozwiązanych oddziałach. Okno można otworzyć jeszcze raz klawiszem F6 albo z menu Info, Chancellor, jak w oryginale ([Main screen](https://strategywiki.org/wiki/Master_of_Magic/Main_screen)). Goście, świat, magia i polityka dojdą razem z tymi częściami gry.
 
 Cel użytkownika: w tym oknie załatwia się gospodarkę i rozwój, a po jego zamknięciu zostaje już tylko ruch oddziałów. Do miasta nadal można wejść z mapy.
 
@@ -330,11 +333,16 @@ Cel użytkownika: w tym oknie załatwia się gospodarkę i rozwój, a po jego za
 | Goście | bohater, najemnicy, stwór do wynajęcia (zmiana jMoM), kupiec z jednym magicznym przedmiotem |
 | Świat | potwory i najeźdźcy, którzy ruszyli na mapę, oraz 18 zdarzeń losowych ([lista](faza-mapa-i-zdarzenia.md)) |
 | Miasta | osada stała się miastem, miasto urosło, ukończona budowa, gotowy oddział |
+| Polityka (na przyszłość) | czarodzieje i ich stosunek do gracza ([polityka-i-sila.md](polityka-i-sila.md)) |
+| Twoja siła (na przyszłość) | wojsko, gospodarka i wynik gry |
 
 Miasta (życzenia użytkownika, 2026-12-28):
 
 - miasto ma ikonę; kliknięcie otwiera kartę miasta, gdzie zleca się budowę albo scenariusz;
-- po zamknięciu karty miasto gaśnie na liście.
+- po zamknięciu karty miasto gaśnie na liście;
+- prawa strona okna to same miasta, lista może być długa i się przewija;
+- ta sama lista będzie częścią ekranu Cities, z dodatkową częścią po prawej; ekran Cities do omówienia;
+- wpływ poziomu trudności to wąski pasek na dole.
 
 Propozycje Claude'a, `OPEN`:
 
@@ -344,6 +352,35 @@ Propozycje Claude'a, `OPEN`:
 - o potworach gra mówi tylko wtedy, gdy gracz widzi to pole.
 
 Bohater, najemnicy i kupiec losują się niezależnie, więc mogą przyjść w tej samej turze ([Merchant](https://masterofmagic.fandom.com/wiki/Merchant), [Event](https://masterofmagic.fandom.com/wiki/Event)). Wyłączenie zdarzeń losowych ich nie dotyczy. Nowe zdarzenie losowe jest najwyżej jedno na turę.
+
+### Rzuty kostką w oknie początku tury
+
+**Status:** wygląd kafelków z kostką `ACCEPTED` (użytkownik, 2026-12-28): [szkic](szkic-wydarzenia-rzuty.png).
+
+Gdy wydarzenie nie nastąpiło, jego kafelek zależy od ustawienia:
+
+- **ukryte:** kafelka nie ma;
+- **pokazane:** kafelek techniczny podaje wzór na szansę, wpływ poziomu trudności, rodzaj kostki, trafiające liczby i wynik.
+
+Ustawienie jest w pliku `zasady.ini`, sekcja `[okno_tury]`, a później będzie także na ekranie ustawień. Domyślnie rzuty są pokazane, a przełącznik jest też w samym oknie. Przy pokazanych rzutach okno pojawi się w każdej turze, w której był rzut; dziś dotyczy to osad.
+
+Kostka ma tyle ścianek, ile wynika z zasady, a wydarzenie następuje, gdy wypadnie jedna z pierwszych liczb:
+
+| Wydarzenie | Kostka | Trafia | Zależy od |
+|---|---|---|---|
+| Bohater, najemnicy, kupiec | 100 | 1 do szansy w procentach | chwały; u bohatera także od trudności: Intro × 2, Normal × ½, reszta bez zmian ([F-5](rozbieznosci.md)) |
+| Osada rośnie albo maleje | 100 | 1 do szansy w procentach | miejsca, rasy i budynków |
+| Stwór do wynajęcia (zmiana jMoM) | 1000 | 1 do szansy w promilach | trudności |
+| Zdarzenie losowe ([Event](https://masterofmagic.fandom.com/wiki/Event)) | 512 | 1 do: tury od ostatniego × mnożnik | trudności i liczby tur |
+
+Najeźdźcy i potwory nie mają takiego rzutu. Ich licznik rośnie co turę, a próba następuje po dojściu do progu, więc kafelek pokazuje licznik. Wartości według 1.31 ([Raiders](https://masterofmagic.fandom.com/wiki/Raiders), [Rampaging Monster](https://masterofmagic.fandom.com/wiki/Rampaging_Monster)):
+
+| | Intro | Easy | Normal | Hard | Impossible |
+|---|---|---|---|---|---|
+| Zdarzenia losowe, mnożnik | 1/2 | 2/3 | 3/4 | 4/5 | 1 |
+| Licznik najeźdźców na turę, próg 30 | 1 | 1–2 | 1–3 | 1–4 | 1–5 |
+| Licznik potworów na turę | 1 | 1–2 | 1–3 | 1–4 | 1–5 |
+| Licznik potworów, próg | 50 | 45 | 40 | 35 | 30 |
 
 ### Sceny magii
 
@@ -358,3 +395,15 @@ Oryginał 1.31 według opisu użytkownika (animacji nie da się złapać na zrzu
 Księga wyboru (zrzut użytkownika z 2026-12-28): do 8 czarów na dwóch stronach, przy każdym koszt badania, liczba tur i opis. Wybranego badania nie można zmienić do jego ukończenia ([Spell Research](https://masterofmagic.fandom.com/wiki/Spell_Research), wersja nieokreślona).
 
 Bohater z Summon Hero nic nie kosztuje przy zatrudnieniu i nie wymaga chwały; można go odrzucić, ale mana przepada ([Summon Hero](https://masterofmagic.fandom.com/wiki/Summon_Hero), wersja nieokreślona).
+
+Kilku bohaterów w jednej turze: losowa wizyta to jedna szansa na turę, a Summon Hero, Summon Champion i uwolnienie jeńca dają osobnych bohaterów. Użytkownik pamięta trzech w jednej turze i nie chce się tym zajmować (2026-12-28). Błąd gry nie jest do tego potrzebny: przy wysokiej umiejętności oba czary mogą się dokończyć w jednej turze ([poradnik PG](rozbieznosci.md#poradnik-pg-a-nasze-dane-2026-12-28)).
+
+Kto zginął w służbie gracza, nie przyjdzie do niego ponownie, najwyżej przez Resurrection. Odrzucony może wrócić. Gdy nie ma już kogo wezwać, Summon Hero się nie udaje i mana przepada; gra mówi o tym dopiero po rzuceniu ([Summon Hero](https://masterofmagic.fandom.com/wiki/Summon_Hero), wersja nieokreślona). Tę zasadę zachowujemy: użytkownik celowo tracił niechcianych bohaterów, żeby doczekać się wybranego. Tak samo radzi strona [„Collecting Heroes”](bohaterowie.md#skąd-są-dane).
+
+Grupy bohaterów, przyrost statystyk i historie: [bohaterowie.md](bohaterowie.md).
+
+#### Losowanie bohatera i łupu
+
+- Bohatera z Summon Hero i Summon Champion gra losuje, gdy czar się kończy, a nie przy jego rzucaniu: `ACCEPTED` (użytkownik, 2026-12-28).
+- Wynika z tego, że po wczytaniu gry sprzed końca czaru losowanie odbywa się od nowa, jak w 1.31. Tak samo łup po wygranej walce: przedmiot, czar albo jeniec może być inny, ale rodzaj nagrody zostaje ten sam ([Treasure](https://masterofmagic.fandom.com/wiki/Treasure), [Encounter Zone](https://masterofmagic.fandom.com/wiki/Encounter_Zone)). Użytkownik grał w ten sposób i świadomie nazywa to oszukiwaniem.
+- Przedmioty, na które użytkownik polował (+6 obrony, +4 ruchu, +6 odporności): [Disc of Advancement](https://masterofmagic.fandom.com/wiki/Shield), [The Holy Shield](https://masterofmagic.fandom.com/wiki/Shield) z Righteousness i [Suit of Power](https://masterofmagic.fandom.com/wiki/Platemail) z Endurance. Supreme Shield of Death ma Invulnerability i Wraithform, ale bez premii do odporności.

@@ -55,6 +55,12 @@ Gra w Javie z dopracowanym, profesjonalnie wyglądającym frontendem, odwzorowuj
 | Figurki jednostek rysowane od zera w stylu „malowana miniatura”, osobno na mapę i do walki (`docs/figurki.md`) | ACCEPTED (2026-12-28) |
 | Stwory mogą zgłaszać się do wynajęcia; własna zmiana jMoM względem oryginału (`docs/interfejs.md`) | ACCEPTED (2026-12-28): im wyższa trudność, tym rzadziej, ale silniejsze; liczby i cena OPEN |
 | Okno na początku tury zbiera magię, gości, świat i miasta; gospodarkę załatwia się w nim, przed ruchem oddziałów (`docs/interfejs.md`) | ACCEPTED (2026-12-28), szczegóły OPEN |
+| Rzuty kostką na wydarzenia, także nieudane, widoczne w oknie początku tury; do wyłączenia w konfiguracji (`docs/interfejs.md`) | ACCEPTED (2026-12-28) |
+| W przyszłości okno początku tury pokazuje też politykę i siłę gracza, osobno wojsko i gospodarkę (`docs/polityka-i-sila.md`) | ACCEPTED z wyglądem ze szkicu (2026-12-28) |
+| Siła wojska i gospodarki liczona po swojemu, nie wzorem oryginału (`docs/polityka-i-sila.md`) | ACCEPTED (2026-12-28), wzór na początek, do zmiany po testach |
+| Szansa na zgłoszenie bohatera: Intro × 2, Normal × ½, pozostałe poziomy bez zmian (`docs/rozbieznosci.md`, F-5) | ACCEPTED (2026-12-28) |
+| Bohater z Summon Hero i Summon Champion losowany, gdy czar się kończy; wczytanie gry losuje od nowa, jak w 1.31 (`docs/interfejs.md`) | ACCEPTED (2026-12-28) |
+| Bohater w oknie zgłoszenia ma własną historię i cel (`docs/bohaterowie.md`) | ACCEPTED (2026-12-28), teksty i wygląd OPEN |
 | Dźwięki i teksty: własne, na wolnej licencji czy z oryginału | OPEN |
 
 Status `ACCEPTED` nadaje tylko użytkownik. Nie traktuj pozycji `OPEN` jako rozstrzygniętych.

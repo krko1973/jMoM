@@ -70,7 +70,7 @@ Ustawienia świata w oryginale ([StrategyWiki](https://strategywiki.org/wiki/Mas
 | Potwory wychodzące z ruin i węzłów, średnio co ile tur, od tury 50 ([Rampaging Monster](https://masterofmagic.fandom.com/wiki/Rampaging_Monster)) | 50 | 30 | 20 | 14 | 10 |
 
 - Skarby rosną wyraźnie dopiero na Impossible. Poniżej gra wyrównuje je mimo słabszych strażników.
-- Bohaterowie: szansa na ofertę zależy od sławy i liczby posiadanych bohaterów ([Hero](https://masterofmagic.fandom.com/wiki/Hero)). Tylko na Intro jest podwojona ([Fame](https://masterofmagic.fandom.com/wiki/Fame)).
+- Bohaterowie: szansa na ofertę zależy od sławy i liczby posiadanych bohaterów ([Hero](https://masterofmagic.fandom.com/wiki/Hero)). W oryginale tylko na Intro jest podwojona ([Fame](https://masterofmagic.fandom.com/wiki/Fame)). W jMoM: Intro × 2, Normal × ½, reszta bez zmian (użytkownik, 2026-12-28).
 - **Magia** zmienia węzły: moc × 0,5, × 1 albo × 1,5 ([Node](https://masterofmagic.fandom.com/wiki/Node)) i w tym samym stopniu siłę ich strażników, a przez to skarby.
 - O liczbie czarów do zbadania decydują księgi, nie ustawienie magii ([Wizard](https://masterofmagic.fandom.com/wiki/Wizard)). Silniejsza magia pomaga pośrednio, przez lepsze skarby.
 - **Wielkość lądu:** 15%, 20% albo 30% mapy ([Arcanus](https://masterofmagic.fandom.com/wiki/Arcanus)). W jMoM na wyspie 30 × 20: 22%, 30% i 45%, w `swiat.ini`. Domyślnie Large.

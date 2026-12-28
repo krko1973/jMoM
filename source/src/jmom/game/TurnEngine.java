@@ -7,6 +7,7 @@ import jmom.city.CityReport;
 import jmom.city.Project;
 import jmom.city.Unit;
 import jmom.config.GameConfig;
+import jmom.game.Game.NewsKind;
 
 /** Przejście między turami: fazy z tura.ini, jedna po drugiej. Każdy krok trafia do dziennika. */
 public final class TurnEngine {
@@ -21,6 +22,7 @@ public final class TurnEngine {
     public void run() {
         g.turn++;
         g.messages.clear();
+        g.news.clear();
         g.halts.clear();
         g.journal.turn(g.turn);
         // Przed rozliczeniem: rozkazy gracza mogły zmienić liczbę oddziałów i garnizony.
@@ -46,6 +48,10 @@ public final class TurnEngine {
 
     private void notYet(String what) {
         g.journal.step("", "Jeszcze nie działa: " + what);
+    }
+
+    private void news(City c, NewsKind kind, String text) {
+        g.news.add(new Game.News(c, kind, text));
     }
 
     private void message(City c, String text) {
@@ -107,6 +113,7 @@ public final class TurnEngine {
             c.houses = 0;
             g.cities.remove(c);
             message(c, "osada wymarła");
+            news(null, NewsKind.KLOPOT, "Osada " + c.name + " wymarła");
         } else if (c.houses >= rules.cityHouses()) {
             // Nowe miasto ma 1000 mieszkańców i od razu rośnie, a wzrost liczy się jeszcze dla wielkości 0.
             // Tak wychodzi na zrzutach z 1.31: Norport 1100, Tiamut 1110.
@@ -114,7 +121,11 @@ public final class TurnEngine {
             c.persons = 1000 + Math.max(0, g.report(c).growth());
             c.project = g.chooseNext(c);
             message(c, "osada stała się miastem, buduje " + c.project);
+            news(c, NewsKind.ROZWOJ, "Osada stała się miastem");
         } else {
+            if (c.housesChange != 0) {
+                news(c, c.housesChange > 0 ? NewsKind.ROZWOJ : NewsKind.KLOPOT, "Domki: " + (c.housesChange > 0 ? "+" : "") + c.housesChange);
+            }
             g.journal.step(c.name, "Domki: " + c.houses + " z " + rules.cityHouses());
         }
     }
@@ -148,6 +159,7 @@ public final class TurnEngine {
         if (g.gold < 0) {
             g.journal.step("", "Brakuje " + -g.gold + " złota na utrzymanie budynków; budynki zostają, skarbiec jest pusty");
             g.messages.add("Skarbiec jest pusty, a utrzymanie przewyższa dochód");
+            news(null, NewsKind.KLOPOT, "Skarbiec jest pusty, a utrzymanie przewyższa dochód");
             g.gold = 0;
         }
         g.journal.step("", "Skarbiec: " + g.gold);
@@ -158,6 +170,7 @@ public final class TurnEngine {
         g.removeUnit(u);
         g.journal.step("", "Rozwiązano oddział " + u.name + ": " + why);
         g.messages.add("Rozwiązano oddział " + u.name + ": " + why);
+        news(null, NewsKind.KLOPOT, "Rozwiązano oddział " + u.name + ": " + why);
     }
 
     private void production(City c, CityReport r) {
@@ -179,6 +192,7 @@ public final class TurnEngine {
         String why = g.cannotBuild(c, c.project);
         if (why != null) {
             message(c, "przerwano " + c.project + ": " + why);
+            news(c, NewsKind.KLOPOT, "Przerwano " + c.project + ": " + why);
             c.project = g.chooseNext(c);
             return;
         }
@@ -199,6 +213,8 @@ public final class TurnEngine {
             g.addUnit(new Unit(Unit.SETTLERS, c.race.settlersUpkeep(), c.race, c.pos));
         }
         c.project = g.chooseNext(c);
+        if (done.kind() == Project.Kind.BUILDING) news(c, NewsKind.BUDOWA, "Ukończono " + done);
+        else news(c, NewsKind.ODDZIAL, "Gotowy oddział: " + done);
         message(c, "ukończono " + done + ", następnie " + c.project
                 + (c.progress > 0 ? " (przechodzi " + c.progress + " produkcji)" : ""));
     }
@@ -207,6 +223,7 @@ public final class TurnEngine {
     private void stopHousing(City c) {
         if (c.project.kind() != Project.Kind.HOUSING || !g.full(c)) return;
         c.project = Project.TRADE_GOODS;
+        news(c, NewsKind.BUDOWA, "Maksimum ludności, teraz Trade Goods");
         message(c, "maksimum ludności, zamiast Housing teraz Trade Goods");
     }
 
@@ -219,6 +236,8 @@ public final class TurnEngine {
         c.persons = Math.max(config.city.minPersons(), Math.min(persons, config.city.maxPopulation() * 1000));
         g.journal.step(c.name, "Mieszkańcy: " + c.persons + " (" + (growth > 0 ? "+" : "") + growth + ")");
         if (c.neutral) return;
+        if (growth < 0) news(c, NewsKind.KLOPOT, "Ubyło mieszkańców: " + -growth);
+        else if (c.size() > before) news(c, NewsKind.ROZWOJ, "Urosło do " + c.size() + " tys.");
         if (growth < 0) g.messages.add(c.name + ": głód lub spadek liczby mieszkańców (" + growth + ")");
         else if (c.size() > before) g.messages.add(c.name + ": liczba mieszkańców wzrosła do " + c.persons);
     }

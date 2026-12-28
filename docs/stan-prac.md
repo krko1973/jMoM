@@ -23,7 +23,7 @@ Następne kroki: decyzje z sekcji „Do decyzji użytkownika”, porównanie ze 
 
 ## Figurki
 
-Gotowe dla 118 zwykłych jednostek i 44 stworów (mapa i symulator pojedynku) oraz dla 35 bohaterów (na razie same rysunki i portrety, [figurki.md](figurki.md)). Okna bohatera, najemników i karta jednostki mają przyjęty wygląd; medale doświadczenia są w grze. Okno początku tury i sceny magii to szkice, do oceny ([interfejs.md](interfejs.md)). Okien ofert w grze jeszcze nie ma. Następny krok po zgodzie użytkownika: bohaterowie w grze, z losowanymi umiejętnościami. Zostały też animacje i pole walki w rzucie ukośnym, na podstawie zrzutów użytkownika.
+Gotowe dla 118 zwykłych jednostek i 44 stworów (mapa i symulator pojedynku) oraz dla 35 bohaterów (na razie same rysunki i portrety, [figurki.md](figurki.md)). Okna bohatera, najemników i karta jednostki mają przyjęty wygląd; medale doświadczenia są w grze. Okno początku tury działa w części z miastami i osadami (`TurnPanel`, lista miast `CityList` także na przyszły ekran Cities), reszta okna i sceny magii to szkice ([interfejs.md](interfejs.md)). Zasady polityki, siły i chwały: [polityka-i-sila.md](polityka-i-sila.md). Grupy, przyrost i historie bohaterów: [bohaterowie.md](bohaterowie.md); szkic historii w oknie zgłoszenia czeka na ocenę. Okien ofert w grze jeszcze nie ma. Następny krok po zgodzie użytkownika: bohaterowie w grze, z losowanymi umiejętnościami. Zostały też animacje i pole walki w rzucie ukośnym, na podstawie zrzutów użytkownika.
 
 ## Do ustalenia ze zrzutów
 

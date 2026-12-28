@@ -46,6 +46,12 @@ public final class Game {
     public final BuildPlanner planner;
     /** Komunikaty dla gracza z ostatniej tury. */
     public final List<String> messages = new ArrayList<>();
+    public enum NewsKind { ROZWOJ, BUDOWA, ODDZIAL, KLOPOT }
+
+    /** Krótka wiadomość do okna początku tury; city jest null, gdy nie dotyczy miasta. */
+    public record News(City city, NewsKind kind, String text) {}
+
+    public final List<News> news = new ArrayList<>();
     /** Oddziały, które w tej turze przerwały marsz i czekają na decyzję gracza. */
     public final List<Halt> halts = new ArrayList<>();
     /** Budowa, którą gracz widział przy ostatnim zajrzeniu do miasta. */

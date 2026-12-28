@@ -127,7 +127,8 @@ final class Screen {
     /** Zamyka komunikaty, które gra pokazuje w trakcie ruchu. */
     void closeMessages() {
         while (true) {
-            if (shows("Dobrze")) press("Dobrze");
+            if (shows("Do mapy")) press("Do mapy");
+            else if (shows("Dobrze")) press("Dobrze");
             else if (shows("Zatrzymaj")) press("Zatrzymaj");
             else return;
         }

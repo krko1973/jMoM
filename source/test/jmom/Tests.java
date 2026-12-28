@@ -232,6 +232,7 @@ public final class Tests {
         test("Nazwy miast z listy rasy, bez powtórzeń", Tests::cityNames);
         test("Brak żywności rozwiązuje najnowszy oddział", Tests::armyStarves);
         test("Poziomy doświadczenia i Warlord", Tests::levels);
+        test("Wiadomości i rzuty na początek tury", Tests::turnNews);
         test("Wyspa: spójna, z marginesem, bez rzek donikąd", Tests::islands);
         test("To samo ziarno daje tę samą grę", Tests::repeatable);
         test("200 tur dla każdej rasy bez błędu", Tests::longGames);
@@ -1100,6 +1101,23 @@ public final class Tests {
         for (City c : g.cities) yes(c.name, C.cityNames.get(c.race.name()).contains(c.name));
         eq("bez powtórzeń", g.cities.size(), (int) g.cities.stream().map(c -> c.name).distinct().count());
         eq("na starcie dwa oddziały w stolicy", 2, g.cities.get(0).garrison.size());
+    }
+
+    private static void turnNews() {
+        Game g = new Game(C, Plane.ARCANUS, "Klackons", 5);
+        City c = g.playerCities().get(0);
+        c.project = Project.of("Granary");
+        c.progress = 100000;
+        Unit settlers = new Unit(Unit.SETTLERS, 0, c.race, g.map.positions().stream().filter(p -> g.economy.settleObstacle(p) == null).findFirst().orElseThrow());
+        g.addUnit(settlers);
+        City outpost = g.settle(settlers);
+        g.nextTurn();
+        yes("wiadomość o budowie", g.news.stream().anyMatch(n -> n.city() == c && n.text().equals("Ukończono Granary")));
+        var rolls = g.journal.rolls().stream().filter(r -> r.place().equals(outpost.name)).toList();
+        eq("rzuty osady", 2, rolls.size());
+        yes("rzut na kostce 100", rolls.stream().allMatch(r -> r.sides() == 100 && r.result() >= 1 && r.result() <= 100 && r.happened() == (r.result() <= r.hit())));
+        g.nextTurn();
+        yes("wiadomości są tylko z bieżącej tury", g.news.stream().noneMatch(n -> n.text().equals("Ukończono Granary")));
     }
 
     private static void levels() {

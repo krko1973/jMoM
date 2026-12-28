@@ -49,6 +49,7 @@ public final class Walkthrough {
         w.leavingAndReturning();
         w.wholeMap();
         w.outpost();
+        w.turnReport();
         w.exit();
         Screen.finish("Przejście przez grę");
     }
@@ -305,7 +306,10 @@ public final class Walkthrough {
             s.closeMessages();
             s.press("Next Turn");
             if (s.shows("Mimo to zakończ turę")) s.press("Zbilansuj żywność");
-            if (turn == 25) s.picture("10-odkrywanie");
+            if (turn == 25) {
+                s.closeMessages();
+                s.picture("10-odkrywanie");
+            }
         }
         Screen.check("odkryto nowe pola: " + before + " -> " + known() + " w turach: " + turn, known() > before);
         s.closeMessages();
@@ -362,6 +366,53 @@ public final class Walkthrough {
             s.closeMessages();
         }
         s.picture("13d-osada-po-dwoch-turach");
+    }
+
+    /** Okno początku tury: miasta z planem i bez, osada z rzutami, wejście do miasta i powrót na listę. */
+    private void turnReport() throws Exception {
+        while (g.cities.stream().filter(c -> !c.neutral).count() < 9) {
+            Pos site = g.map.positions().stream().filter(p -> g.economy.settleObstacle(p) == null).findFirst().orElse(null);
+            if (site == null) break;
+            Unit settlers = new Unit(Unit.SETTLERS, 1, capital.race, site);
+            g.addUnit(settlers);
+            City c = g.settle(settlers);
+            if (g.playerCities().size() % 3 == 0) continue;
+            c.houses = 0;
+            c.persons = 2990;
+            c.project = Project.of("Builders' Hall");
+            c.progress = g.playerCities().size() % 2 == 0 ? 10000 : 0;
+        }
+        capital.project = Project.HOUSING;
+        g.gold = 5000;
+        s.refresh();
+        s.press("Next Turn");
+        if (s.shows("Mimo to zakończ turę")) s.press("Mimo to zakończ turę");
+        String card = "Kafelek " + capital.name;
+        Screen.check("okno początku tury z miastem bez planu", s.shows("Do mapy") && s.shows(card));
+        s.picture("14a-poczatek-tury");
+        var box = s.named(TurnPanel.class, "początek tury");
+        s.picture("14b-poczatek-tury-male-okno", Shell.MIN);
+        Screen.check("okno początku tury mieści się w najmniejszym oknie: " + box.getHeight(), box.getHeight() <= Shell.MIN.height && box.getHeight() >= box.getPreferredSize().height && box.getHeight() > 500);
+        City outpost = g.playerCities().stream().filter(City::outpost).findFirst().orElse(null);
+        Screen.check("są rzuty dla osad", outpost != null && g.journal.rolls().stream().anyMatch(r -> r.place().equals(outpost.name)));
+        s.press(card);
+        Screen.check("kafelek otwiera miasto", s.shows("Wróć do listy") && !s.shows("Do mapy"));
+        s.press("Wróć do listy");
+        s.picture("14c-miasto-obejrzane");
+        Screen.check("po obejrzeniu wraca lista, a miasto nie czeka", s.shows("Do mapy") && !g.idleCities().contains(capital));
+        s.press(card);
+        s.escape();
+        Screen.check("Escape w mieście też wraca do listy", s.shows("Do mapy"));
+        box("Pokaż rzuty kostką").doClick();
+        Screen.check("bez rzutów osady bez zmian znikają", s.shows("Kafelek " + outpost.name) == (outpost.housesChange != null && outpost.housesChange != 0));
+        s.picture("14d-bez-rzutow");
+        box("Pokaż rzuty kostką").doClick();
+        s.escape();
+        Screen.check("Escape przechodzi do mapy", !s.shows("Do mapy"));
+        s.closeMessages();
+        s.gameScreen().getActionMap().get("chancellor").actionPerformed(null);
+        Screen.check("F6 pokazuje okno jeszcze raz", s.shows("Do mapy"));
+        s.press("Do mapy");
     }
 
     private void exit() {

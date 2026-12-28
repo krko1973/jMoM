@@ -27,6 +27,7 @@ Propozycja Claude'a, `OPEN`:
 - **świat:** wymiary mapy, udział lądu, liczba węzłów;
 - **tura:** kolejność faz i priorytet czarów globalnych;
 - **zdarzenia:** szanse, pierwsza możliwa tura;
+- **okno początku tury:** czy pokazuje rzuty kostką, w pliku `zasady.ini`;
 - **scenariusze miast:** listy budowy dla ras.
 
 ## Zmiany do testów
